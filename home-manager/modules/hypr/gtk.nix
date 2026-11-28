@@ -577,20 +577,59 @@ let
 
   nautilus = ''
     /* sidebar */
-    .nautilus-window .sidebar-pane .undershoot-top {
+    .nautilus-window .sidebar-pane .undershoot-top,
+    .nautilus-file-chooser .sidebar-pane .undershoot-top {
       background-color: ${c.bg};
       border-right: 1px solid ${c.fg};
     }
     .nautilus-window placessidebar list.navigation-sidebar > row,
-    .nautilus-window .navigation-sidebar > row {
+    .nautilus-window .navigation-sidebar > row,
+    .nautilus-file-chooser placessidebar list.navigation-sidebar > row,
+    .nautilus-file-chooser .navigation-sidebar > row {
       padding: 6px 8px;
     }
-    .nautilus-window .sidebar-pane headerbar {
-      box-shadow: inset 0 -2px 0 -1px ${c.fg};
+    .nautilus-window .sidebar-pane headerbar,
+    .nautilus-file-chooser .sidebar-pane headerbar {
+      background-image: linear-gradient(to top, ${c.fg} 1px, transparent 1px);
+      box-shadow: none;
       border-bottom: none;
     }
-    .nautilus-window .sidebar-pane .top-bar {
+    .nautilus-file-chooser .content-pane headerbar {
+      background-image: linear-gradient(to top, transparent 2px, ${c.fg} 2px, ${c.fg} 3px, transparent 3px);
+      box-shadow: none;
+      border-bottom: none;
+    }
+    .nautilus-window .sidebar-pane .top-bar,
+    .nautilus-file-chooser .sidebar-pane .top-bar {
       border-right: 1px solid ${c.fg};
+    }
+
+    /* file chooser bottom bar & filter dropdown */
+    .nautilus-file-chooser .content-pane .bottom-bar {
+      background-color: ${c.bg};
+      border-top: 1px solid ${c.fg};
+      box-shadow: none;
+      min-height: 0;
+      padding: 2px 6px;
+    }
+    .nautilus-file-chooser .content-pane .bottom-bar .toolbar {
+      min-height: 0;
+      padding: 0;
+    }
+    .nautilus-file-chooser .content-pane .bottom-bar button {
+      margin-top: 2px;
+      margin-bottom: 2px;
+      padding: 4px 10px;
+    }
+    .nautilus-file-chooser dropdown.flat-dropdown > button {
+      ${framed}
+      color: ${c.fg};
+    }
+    .nautilus-file-chooser dropdown.flat-dropdown > button:hover,
+    .nautilus-file-chooser dropdown.flat-dropdown > button:checked,
+    .nautilus-file-chooser dropdown.flat-dropdown > button:active {
+      ${inverted}
+      border-color: ${c.fg};
     }
 
     /* pathbar */
