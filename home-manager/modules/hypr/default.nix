@@ -30,6 +30,7 @@ in
   imports = [
     ./dunst.nix
     ./hyprlock.nix
+    ./hyprpaper.nix
     ./kitty.nix
     ./ocr.nix
     ./satty.nix
@@ -82,7 +83,6 @@ in
       wiremix
       playerctl
       xdg-user-dirs
-      zenity
 
       (callPackage (home-modules + "/packages/hatter-icon-theme.nix") { })
     ];
@@ -109,20 +109,6 @@ in
       size = 24;
       gtk.enable = true;
       hyprcursor.enable = true;
-    };
-
-    # Wallpapers
-    services.hyprpaper = {
-      enable = true;
-      settings = {
-        splash = false;
-        wallpaper = [
-          {
-            monitor = "";
-            path = "${config.xdg.configHome}/background";
-          }
-        ];
-      };
     };
 
     # Polkit

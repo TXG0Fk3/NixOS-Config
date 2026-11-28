@@ -168,13 +168,7 @@ hl.bind(mainMod .. " + CONTROL + Right", hl.dsp.window.move({ into_group = "righ
 hl.bind(mainMod .. " + CONTROL + U", hl.dsp.window.move({ out_of_group = true }))
 
 -- Wallpaper
-hl.bind("SUPER + W", hl.dsp.exec_cmd([[
-    wpppath=$(zenity --file-selection --title="Select a Wallpaper" --file-filter="Pictures | *.png *.jpg *.jpeg *.webp")
-    wppdest="$HOME/.config/background"
-    if [ -n "$wpppath" ]; then
-        cp "$wpppath" "$wppdest" && hyprctl hyprpaper wallpaper ",$wppdest"
-    fi
-]]))
+hl.bind("SUPER + W", hl.dsp.exec_cmd("wallpaper-picker"))
 
 -- Screenshots
 hl.bind("PRINT", hl.dsp.exec_cmd("sh -c 'hyprshot -m output -z -o \"$(xdg-user-dir PICTURES)/Screenshots\"'"))
