@@ -292,7 +292,7 @@ hl.window_rule({
 
 hl.window_rule({
     name  = "file-picker-portal",
-    match = { class = "^(xdg-desktop-portal-gtk|org\\.freedesktop\\.impl\\.portal\\.desktop\\.gtk|zenity)$" },
+    match = { class = "^(xdg-desktop-portal-gtk|org\\.freedesktop\\.impl\\.portal\\.desktop\\.gtk|xdg-desktop-portal-gnome|org\\.freedesktop\\.impl\\.portal\\.desktop\\.gnome)$" },
 
     size   = {900, 600},
     float  = true,

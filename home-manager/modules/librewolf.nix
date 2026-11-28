@@ -95,6 +95,7 @@ in
       "gfx.webrender.all" = true;
       "media.ffmpeg.vaapi.enabled" = true;
       "widget.dmabuf.force-enabled" = true;
+      "widget.use-xdg-desktop-portal.file-picker" = 1;
 
       # UI & Input
       "browser.tabs.inTitlebar" = 1;
