@@ -6,7 +6,7 @@
 {
   home.username = "TXG0Fk3";
   home.homeDirectory = "/home/TXG0Fk3";
-  home.stateVersion = "26.05";
+  home.stateVersion = "26.11";
 
   imports = [
     (home-modules + "/superfile.nix")
