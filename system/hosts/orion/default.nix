@@ -213,7 +213,10 @@
   # Services
   services = {
     lact.enable = true;
-    tailscale.enable = true;
+    tailscale = {
+      enable = true;
+      extraSetFlags = [ "--operator=TXG0Fk3" ];
+    };
   };
   systemd.services.NetworkManager-wait-online.enable = false;
 

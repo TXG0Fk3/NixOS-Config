@@ -18,6 +18,32 @@ let
     echo ""
     read -n 1 -s -r -p "Press any key to close..."
   '';
+
+  tailscaleToggle = pkgs.writeShellScript "waybar-tailscale-toggle" ''
+    lock="/run/user/$(${pkgs.coreutils}/bin/id -u)/waybar-tailscale.lock"
+    exec 9>"$lock"
+    ${pkgs.util-linux}/bin/flock -n 9 || exit 0
+
+    state=$(${pkgs.tailscale}/bin/tailscale status --json --peers=false 2>/dev/null | ${pkgs.jq}/bin/jq -r '.BackendState // empty' 2>/dev/null)
+
+    case "$state" in
+      Running)
+        if ! err=$(${pkgs.coreutils}/bin/timeout 10 ${pkgs.tailscale}/bin/tailscale down 2>&1); then
+          ${pkgs.dunst}/bin/dunstify -a "tailscale" -u normal -t 4000 "TAILSCALE" "Failed to disconnect: ''${err:-timed out}"
+        fi
+        ;;
+      Stopped)
+        if ! err=$(${pkgs.coreutils}/bin/timeout 15 ${pkgs.tailscale}/bin/tailscale up 2>&1); then
+          ${pkgs.dunst}/bin/dunstify -a "tailscale" -u normal -t 4000 "TAILSCALE" "Failed to connect: ''${err:-timed out}"
+        fi
+        ;;
+      *)
+        ${pkgs.dunst}/bin/dunstify -a "tailscale" -u normal -t 3000 "TAILSCALE" "Cannot toggle (state: ''${state:-unavailable})"
+        ;;
+    esac
+
+    ${pkgs.procps}/bin/pkill -RTMIN+12 waybar 2>/dev/null || true
+  '';
 in
 {
   systemd.user.services.waybar.Unit.StartLimitIntervalSec = 0;
@@ -342,16 +368,41 @@ in
 
       "custom/tailscale" = {
         exec = pkgs.writeShellScript "waybar-tailscale" ''
-          if ip=$(${pkgs.tailscale}/bin/tailscale ip -4 2>/dev/null); then
-            echo "{\"text\":\"TS: $ip\",\"class\":\"connected\",\"tooltip\":\"Tailscale: Connected ($ip)\"}"
+          status=$(${pkgs.tailscale}/bin/tailscale status --json --peers=false 2>/dev/null) || status=""
+          if [ -n "$status" ] && out=$(printf '%s\n' "$status" | ${pkgs.jq}/bin/jq -c '
+            (.BackendState // "Unknown") as $state |
+            (first((.Self.TailscaleIPs // [])[] | select(test("^[0-9.]+$"))) // "") as $ip |
+            if $state == "Running" then
+              {
+                text: (if $ip != "" then "TS: \($ip)" else "TS: UP" end),
+                class: "connected",
+                tooltip: (if $ip != "" then "Tailscale: Up (\($ip))\nLeft-click: status | Right-click: disconnect" else "Tailscale: Up\nLeft-click: status | Right-click: disconnect" end)
+              }
+            elif $state == "Stopped" then
+              {
+                text: "TS: OFF",
+                class: "disconnected",
+                tooltip: "Tailscale: Stopped\nLeft-click: status | Right-click: connect"
+              }
+            else
+              {
+                text: "TS: OFF",
+                class: "disconnected",
+                tooltip: "Tailscale: \($state)"
+              }
+            end
+          ' 2>/dev/null) && [ -n "$out" ]; then
+            printf '%s\n' "$out"
           else
-            echo "{\"text\":\"TS: OFF\",\"class\":\"disconnected\",\"tooltip\":\"Tailscale: Disconnected\"}"
+            echo '{"text":"TS: OFF","class":"disconnected","tooltip":"Tailscale: Unavailable"}'
           fi
         '';
         return-type = "json";
         interval = 10;
+        signal = 12;
         tooltip = true;
         on-click = floatTerm "${tailscaleView}/bin/tailscale-view" 800 500;
+        on-click-right = "${tailscaleToggle}";
       };
 
       "custom/hydra" = {
