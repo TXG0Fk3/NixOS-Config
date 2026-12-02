@@ -74,6 +74,7 @@ in
           "mpris"
           "tray"
           "privacy"
+          "custom/mic-privacy"
           "wireplumber"
           "battery"
         ]
@@ -145,12 +146,49 @@ in
               tooltip = true;
               tooltip-icon-size = 14;
             }
-            {
-              type = "audio-in";
-              tooltip = true;
-              tooltip-icon-size = 14;
-            }
           ];
+        };
+
+        "custom/mic-privacy" = {
+          exec = pkgs.writeShellScript "waybar-mic-privacy" ''
+            apps=$(${pkgs.pipewire}/bin/pw-dump 2>/dev/null | ${pkgs.jq}/bin/jq -r '
+              (map(select(.type == "PipeWire:Interface:Node") | {(.id | tostring): .}) | add // {}) as $nodes |
+              (map(select(.type == "PipeWire:Interface:Link" and .info.state == "active"))) as $links |
+              [
+                $nodes[] |
+                select(.info.state == "running") |
+                select((.info.props."media.class" // "") | startswith("Stream/Input/Audio") and (endswith("/Internal") | not)) |
+                select((.info.props."stream.monitor" // false | tostring) != "true") |
+                select((.info.props."stream.capture.sink" // false | tostring) != "true") |
+                . as $n |
+                ([$links[] | select(.info."input-node-id" == $n.id) | $nodes[.info."output-node-id" | tostring]] | map(select(. != null))) as $srcs |
+                select(($srcs | length) == 0 or any($srcs[]; ((.info.props."media.class" // "") | startswith("Audio/Sink")) | not)) |
+                (.info.props."application.name" // .info.props."node.name" // "Unknown")
+              ] | unique | join(", ")
+            ' 2>/dev/null) || exit 0
+
+            [ -n "$apps" ] || exit 0
+
+            vol=$(${pkgs.wireplumber}/bin/wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null || true)
+            if [[ "$vol" == *"[MUTED]"* ]]; then
+              ${pkgs.jq}/bin/jq -nc --arg apps "$apps" '{
+                text: "󰍭",
+                class: "muted",
+                tooltip: "Microphone muted\nIn use by: \($apps)\nClick to unmute"
+              }'
+            else
+              ${pkgs.jq}/bin/jq -nc --arg apps "$apps" '{
+                text: "󰍬",
+                class: "active",
+                tooltip: "Microphone live\nIn use by: \($apps)\nClick to mute"
+              }'
+            fi
+          '';
+          return-type = "json";
+          interval = 2;
+          signal = 13;
+          tooltip = true;
+          on-click = "mic-osd";
         };
 
         wireplumber = {
@@ -566,9 +604,25 @@ in
           color: ${c.yellow};
       }
 
-      #privacy-item.audio-in {
-          border-color: ${c.red};
+      #custom-mic-privacy {
+          background-color: ${c.bg};
+          font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", monospace;
+          font-size: 14px;
+          padding: 2px 8px;
+          margin-left: 6px;
+          border: 1px solid ${c.red};
           color: ${c.red};
+      }
+
+      #custom-mic-privacy.muted {
+          border-color: ${c.dim};
+          color: ${c.dim};
+      }
+
+      box:hover > #custom-mic-privacy {
+          background-color: ${c.fg};
+          color: ${c.bg};
+          border-color: ${c.fg};
       }
 
       #wireplumber.muted {

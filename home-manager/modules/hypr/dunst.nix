@@ -26,9 +26,24 @@ let
         -h int:value:"$vol" "VOLUME" "''${vol}%"
     fi
   '';
+
+  micOsd = pkgs.writeShellScriptBin "mic-osd" ''
+    ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+    ${pkgs.procps}/bin/pkill -RTMIN+13 waybar 2>/dev/null || true
+
+    out=$(${pkgs.wireplumber}/bin/wpctl get-volume @DEFAULT_AUDIO_SOURCE@)
+    if [[ "$out" == *"[MUTED]"* ]]; then
+      ${pkgs.dunst}/bin/dunstify -a "mic-osd" -r 2594 -u low -t 1500 "MICROPHONE" "MUTED"
+    else
+      ${pkgs.dunst}/bin/dunstify -a "mic-osd" -r 2594 -u normal -t 1500 "MICROPHONE" "LIVE"
+    fi
+  '';
 in
 {
-  home.packages = [ volumeOsd ];
+  home.packages = [
+    volumeOsd
+    micOsd
+  ];
 
   services.dunst = {
     enable = true;

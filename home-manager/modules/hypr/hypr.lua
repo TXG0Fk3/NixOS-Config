@@ -144,6 +144,7 @@ hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("hyprpicker -a"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("edged"))
 hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("screen-ocr"))
+hl.bind(mainMod .. " + CONTROL + O", hl.dsp.exec_cmd("screen-qr"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + Y", hl.dsp.window.pin())
 hl.bind(mainMod .. " + O", hl.dsp.layout("togglesplit"))
@@ -252,6 +253,8 @@ hl.bind("CONTROL + ALT + D",     hl.dsp.exec_cmd("volume-osd up"),   { locked = 
 hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("volume-osd down"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("volume-osd mute"), { locked = true })
 hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("volume-osd up"),   { locked = true, repeating = true })
+hl.bind("CONTROL + ALT + M",     hl.dsp.exec_cmd("mic-osd"),         { locked = true })
+hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("mic-osd"),         { locked = true })
 
 
 

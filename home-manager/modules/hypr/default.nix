@@ -33,6 +33,7 @@ in
     ./hyprpaper.nix
     ./kitty.nix
     ./ocr.nix
+    ./qr.nix
     ./satty.nix
     ./focus.nix
     ./zen.nix
