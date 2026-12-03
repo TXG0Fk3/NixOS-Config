@@ -25,7 +25,13 @@ let
     case "$chosen" in
       Lock) ${pkgs.hyprlock}/bin/hyprlock ;;
       Exit) ${pkgs.uwsm}/bin/uwsm stop ;;
-      Reboot) ${pkgs.systemd}/bin/systemctl reboot ;;
+      Reboot)
+        if [ -x /run/current-system/sw/bin/ly-reboot ]; then
+          /run/wrappers/bin/pkexec /run/current-system/sw/bin/ly-reboot
+        else
+          ${pkgs.systemd}/bin/systemctl reboot
+        fi
+        ;;
       "Reboot (EAC)") /run/wrappers/bin/pkexec /run/current-system/sw/bin/eac-boot ;;
       Poweroff) ${pkgs.systemd}/bin/systemctl poweroff ;;
     esac
