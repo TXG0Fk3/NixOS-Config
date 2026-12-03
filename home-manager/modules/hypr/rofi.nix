@@ -10,14 +10,23 @@ let
   cacheDir = "${config.xdg.cacheHome}/cliphist-thumbs";
 
   rofiPowerMenu = pkgs.writeShellScriptBin "power-menu" ''
-    chosen=$(printf 'Lock\nExit\nReboot\nPoweroff' | ${pkgs.rofi}/bin/rofi -dmenu -i \
-      -theme-str 'listview { lines: 4; }' -p "Power") || exit 0
+    if [ -x /run/current-system/sw/bin/eac-boot ]; then
+      options=$'Lock\nExit\nReboot\nReboot (EAC)\nPoweroff'
+      lines=5
+    else
+      options=$'Lock\nExit\nReboot\nPoweroff'
+      lines=4
+    fi
+
+    chosen=$(printf '%s' "$options" | ${pkgs.rofi}/bin/rofi -dmenu -i \
+      -theme-str "listview { lines: $lines; }" -p "Power") || exit 0
     [ -n "$chosen" ] || exit 0
 
     case "$chosen" in
       Lock) ${pkgs.hyprlock}/bin/hyprlock ;;
       Exit) ${pkgs.uwsm}/bin/uwsm stop ;;
       Reboot) ${pkgs.systemd}/bin/systemctl reboot ;;
+      "Reboot (EAC)") /run/wrappers/bin/pkexec /run/current-system/sw/bin/eac-boot ;;
       Poweroff) ${pkgs.systemd}/bin/systemctl poweroff ;;
     esac
   '';
