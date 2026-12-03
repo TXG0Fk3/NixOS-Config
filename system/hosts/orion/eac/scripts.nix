@@ -9,6 +9,7 @@
   eacCaCrt,
   eacCaDer,
   modDirVersion,
+  armAutologinBin ? null,
 }:
 
 let
@@ -89,11 +90,17 @@ let
       efibootmgr --quiet --bootnext "$num"
       bootctl set-oneshot cachyos-eac.conf
       bootctl set-timeout-oneshot 1 || true
+      ${pkgs.lib.optionalString (armAutologinBin != null) ''
+        if [ -n "''${PKEXEC_UID:-}" ]; then
+          "${armAutologinBin}" || true
+        fi
+      ''}
 
       if ! systemctl reboot; then
         efibootmgr --quiet --delete-bootnext || true
         bootctl set-oneshot "" || true
         bootctl set-timeout-oneshot "" || true
+        rm -f /var/lib/ly-reboot-autologin/token || true
         echo "Error: systemctl reboot failed." >&2
         exit 1
       fi

@@ -32,6 +32,7 @@ let
       eacCaDer
       ;
     inherit (eacBundle) modDirVersion;
+    armAutologinBin = config.services.displayManager.ly.rebootAutologin.armBin or null;
   };
 
   # Isolated child NixOS configuration (uses CachyOS signed kernel without a Lanzaboote specialisation)
