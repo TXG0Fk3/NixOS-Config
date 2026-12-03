@@ -146,6 +146,8 @@ let
   '';
 in
 {
+  imports = [ ./ly-autologin.nix ];
+
   # Display Manager
   services.displayManager.ly = {
     enable = true;
