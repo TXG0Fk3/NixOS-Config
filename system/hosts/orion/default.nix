@@ -12,6 +12,7 @@
     ./mounts.nix
     ./overlays.nix
     ./systemd.nix
+    ./eac
     system-modules
     (system-modules + "/gaming.nix")
     (system-modules + "/keyd.nix")
