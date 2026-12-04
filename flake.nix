@@ -29,6 +29,10 @@
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
+    eac-service = {
+      url = "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup";
+      flake = false;
+    };
     artcraft.url = "github:TXG0Fk3/artcraft-nix";
   };
 
