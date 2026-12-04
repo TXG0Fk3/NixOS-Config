@@ -93,6 +93,11 @@ in
     # Remote Access
     remmina
     scrcpy
+
+    # Games
+    (epic-games-launcher.override {
+      extraEnv.LD_PRELOAD = "libgamemodeauto.so.0";
+    })
   ];
 
   # UI
@@ -103,21 +108,10 @@ in
   };
 
   # Flatpaks
-  services.flatpak = {
-    packages = [
-      "io.mrarm.mcpelauncher"
-      "org.vinegarhq.Sober"
-      "com.epicgames.launcher"
-    ];
-    overrides."com.epicgames.launcher" = {
-      Context.filesystems = [
-        "${config.home.homeDirectory}/.epic"
-        "${config.home.homeDirectory}/Games"
-      ];
-      "Session Bus Policy"."com.feralinteractive.GameMode" = "talk";
-      Environment.LD_PRELOAD = "libgamemodeauto.so.0";
-    };
-  };
+  services.flatpak.packages = [
+    "io.mrarm.mcpelauncher"
+    "org.vinegarhq.Sober"
+  ];
 
   # Git
   programs.git.includes = [

@@ -12,7 +12,7 @@ Make sure these UEFI/BIOS settings are enabled before setup:
 
 ## One-Time Setup
 
-1. **Rebuild NixOS** to stage `/boot/EFI/cachyos-eac/`, generate `/boot/loader/entries/cachyos-eac.conf`, register the `CachyOS EAC` UEFI boot entry at the end of `BootOrder`, configure `easyanticheat_eos.socket`, and install the `com.epicgames.launcher` Flatpak + overrides:
+1. **Rebuild NixOS** to stage `/boot/EFI/cachyos-eac/`, generate `/boot/loader/entries/cachyos-eac.conf`, register the `CachyOS EAC` UEFI boot entry at the end of `BootOrder`, configure `easyanticheat_eos.socket`, and install `epic-games-launcher`:
    ```bash
    nr
    ```
@@ -35,7 +35,7 @@ Make sure these UEFI/BIOS settings are enabled before setup:
   sudo eac-status
   systemctl status easyanticheat_eos.socket
   ```
-- **Launcher & GameMode:** `com.epicgames.launcher` is declared via `nix-flatpak` with direct filesystem access to `~/.epic` and `~/Games` (avoiding Flatpak document-portal `getcwd()` Proton issues) plus `com.feralinteractive.GameMode` and `LD_PRELOAD=libgamemodeauto.so.0` enabled. Close the launcher from the tray after gaming so `gamemoded` deactivates.
+- **Launcher & GameMode:** `epic-games-launcher` from `nixpkgs` runs in Steam's FHS runtime environment with `LD_PRELOAD=libgamemodeauto.so.0` enabled. Close the launcher from the tray after gaming so `gamemoded` deactivates.
 
 ## File Layout
 
