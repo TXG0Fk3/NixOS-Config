@@ -12,7 +12,8 @@
 
 let
   cachyRepo = "https://cdn77.cachyos.org/repo/x86_64/cachyos";
-  kernelVersion = "7.3.5";
+  cachyV3Repo = "https://cdn77.cachyos.org/repo/x86_64_v3/cachyos-v3";
+  kernelVersion = "7.3.7";
   kernelPkgrel = "2";
   modDirVersion = "${kernelVersion}-${kernelPkgrel}-cachyos-eac";
 
@@ -35,8 +36,8 @@ let
     };
 
     kernel = fetchurl {
-      url = "${cachyRepo}/linux-cachyos-eac-${kernelVersion}-${kernelPkgrel}-x86_64.pkg.tar.zst";
-      sha256 = "8b93e82525ec6e6757d6b1d8fb22c61b4709fbb6239aea99117e9df992078bf9";
+      url = "${cachyV3Repo}/linux-cachyos-eac-${kernelVersion}-${kernelPkgrel}-x86_64.pkg.tar.zst";
+      sha256 = "555d34b9f313f2c117ec6ea5af394ad359c444712b552d2510d373d604ad767d";
     };
 
     eacService = fetchurl {
