@@ -13,8 +13,9 @@
           inherit (self) lib cachyosKernels;
         }
       );
-      cachyosEac = self.callPackage (system-modules + "/packages/kernel/linuxCachyosEac.nix") { };
-      linuxPackages_cachyos_eac = self.linuxPackagesFor self.cachyosEac.kernel;
+      eacService = self.callPackage (system-modules + "/packages/eacService.nix") {
+        src = inputs.eac-service;
+      };
       mesaRigel = self.callPackage (system-modules + "/packages/mesa/mesaRigel.nix") { };
       dmemcg-booster = self.callPackage (system-modules + "/packages/dmemcg-booster.nix") { };
     })

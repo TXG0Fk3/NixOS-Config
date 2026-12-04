@@ -8,7 +8,7 @@
 
 let
   cfg = config.orion.eac;
-  eacBundle = pkgs.cachyosEac;
+  cachyos = pkgs.cachyosKernels;
   esp = config.boot.loader.efi.efiSysMountPoint;
   pkiBundle = toString config.boot.lanzaboote.pkiBundle;
 
@@ -16,8 +16,15 @@ let
   eacLoaderDir = "${esp}/EFI/cachyos-eac";
   eacEntryFile = "${esp}/loader/entries/cachyos-eac.conf";
   eacCustomDbDer = "${pkiBundle}/keys/custom/db/cachyos-eac-ca.der";
-  eacCaCrt = "${eacBundle.signingKey}/share/cachyos-eac/cachyos-eac-ca.crt";
-  eacCaDer = "${eacBundle.signingKey}/share/cachyos-eac/cachyos-eac-ca.der";
+  eacCaDer = "${cachyos.cachyos-eac-signing-key}/cachyos-eac-ca.der";
+  eacCaCrt =
+    pkgs.runCommand "cachyos-eac-ca.crt"
+      {
+        nativeBuildInputs = [ pkgs.openssl ];
+      }
+      ''
+        openssl x509 -inform DER -in "${eacCaDer}" -out "$out"
+      '';
 
   scripts = import ./scripts.nix {
     inherit
@@ -31,7 +38,7 @@ let
       eacCaCrt
       eacCaDer
       ;
-    inherit (eacBundle) modDirVersion;
+    inherit (cachyos.linux-cachyos-eac) modDirVersion;
     armAutologinBin = config.services.displayManager.ly.rebootAutologin.armBin or null;
   };
 
@@ -41,7 +48,7 @@ let
       {
         orion.eac.isChild = lib.mkForce true;
         boot = {
-          kernelPackages = lib.mkForce pkgs.linuxPackages_cachyos_eac;
+          kernelPackages = lib.mkForce cachyos.linuxPackages-cachyos-eac;
           kernelParams = [
             "lockdown=integrity"
             "iommu.passthrough=0"
@@ -140,7 +147,7 @@ in
           StartLimitBurst = 20;
         };
         serviceConfig = {
-          ExecStart = "${eacBundle.eacService}/bin/easyanticheat_eos";
+          ExecStart = "${pkgs.eacService}/bin/easyanticheat_eos";
           Type = "notify";
           NotifyAccess = "main";
           NonBlocking = true;
@@ -177,8 +184,8 @@ in
                 fi
               }
 
-              sync_file "${eacBundle.systemdBootSigned}/systemd-bootx64.efi.signed" "${eacLoaderDir}/systemd-bootx64.efi"
-              sync_file "${eacBundle.kernel}/bzImage" "${eacLoaderDir}/vmlinuz"
+              sync_file "${cachyos.systemd-boot-cachyos-signed}/systemd-bootx64.efi" "${eacLoaderDir}/systemd-bootx64.efi"
+              sync_file "${cachyos.linux-cachyos-eac}/bzImage" "${eacLoaderDir}/vmlinuz"
               sync_file "${eacConfig.system.build.initialRamdisk}/${eacConfig.system.boot.loader.initrdFile}" "${eacLoaderDir}/initrd"
 
               tmp_entry="${eacEntryFile}.tmp"
