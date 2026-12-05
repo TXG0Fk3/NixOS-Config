@@ -23,6 +23,14 @@
 
   # Bootloader and Kernel
   boot = {
+    consoleLogLevel = 3;
+    kernelParams = [
+      "quiet"
+      "rd.systemd.show_status=auto"
+      "udev.log_level=3"
+      "rd.udev.log_level=3"
+      "vt.global_cursor_default=0"
+    ];
     loader = {
       timeout = 3;
       systemd-boot.enable = lib.mkForce false;
@@ -219,7 +227,16 @@
       extraSetFlags = [ "--operator=TXG0Fk3" ];
     };
   };
-  systemd.services.NetworkManager-wait-online.enable = false;
+  systemd = {
+    services = {
+      NetworkManager-wait-online.enable = false;
+      libvirtd.wantedBy = lib.mkForce [ ];
+    };
+    sockets = {
+      libvirtd-ro.wantedBy = [ "sockets.target" ];
+      libvirtd-admin.wantedBy = [ "sockets.target" ];
+    };
+  };
 
   system.stateVersion = "26.11";
 }
