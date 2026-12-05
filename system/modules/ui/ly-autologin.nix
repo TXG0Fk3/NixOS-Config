@@ -64,6 +64,7 @@ let
       while read -r sid sess_uid _rest; do
         [ -n "$sid" ] && [ "$sess_uid" = "$uid" ] || continue
         s_state=""
+        s_active=""
         s_remote=""
         s_locked=""
         s_class=""
@@ -73,6 +74,7 @@ let
         while IFS='=' read -r k v; do
           case "$k" in
             State) s_state="$v" ;;
+            Active) s_active="$v" ;;
             Remote) s_remote="$v" ;;
             LockedHint) s_locked="$v" ;;
             Class) s_class="$v" ;;
@@ -82,10 +84,10 @@ let
           esac
         done < <(
           loginctl show-session "$sid" \
-            -p State -p Remote -p LockedHint -p Class -p Type -p Desktop -p Scope 2>/dev/null || true
+            -p State -p Active -p Remote -p LockedHint -p Class -p Type -p Desktop -p Scope 2>/dev/null || true
         )
 
-        if [ "$s_state" = "active" ] \
+        if { [ "$s_state" = "active" ] || { [ "$s_state" = "closing" ] && [ "$s_active" = "yes" ]; }; } \
            && [ "$s_remote" = "no" ] \
            && [ "$s_locked" = "no" ] \
            && [ "$s_class" = "user" ] \
@@ -316,12 +318,16 @@ in
           polkit.addRule(function(action, subject) {
             if (action.id == "org.freedesktop.policykit.exec" &&
                 subject.user != "root" &&
-                subject.local &&
-                subject.active) {
+                subject.local) {
               var prog = action.lookup("program");
               if (prog == "${lyReboot}/bin/ly-reboot" || prog == "/run/current-system/sw/bin/ly-reboot") {
                 return polkit.Result.YES;
               }
+            }
+            if (action.id == "org.freedesktop.login1.power-off" &&
+                subject.isInGroup("wheel") &&
+                subject.local) {
+              return polkit.Result.YES;
             }
           });
         '';

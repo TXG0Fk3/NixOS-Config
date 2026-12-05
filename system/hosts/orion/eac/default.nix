@@ -114,8 +114,7 @@ in
         polkit.addRule(function(action, subject) {
           if (action.id == "org.freedesktop.policykit.exec" &&
               subject.isInGroup("wheel") &&
-              subject.local &&
-              subject.active) {
+              subject.local) {
             var prog = action.lookup("program");
             if (prog == "${scripts.eacBoot}/bin/eac-boot" || prog == "/run/current-system/sw/bin/eac-boot") {
               return polkit.Result.YES;
