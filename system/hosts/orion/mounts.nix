@@ -22,9 +22,7 @@
       "lazytime"
       "nofail"
       "x-gvfs-show"
-      "x-systemd.automount"
       "x-systemd.device-timeout=5s"
-      "x-systemd.idle-timeout=10min"
     ];
   };
 
