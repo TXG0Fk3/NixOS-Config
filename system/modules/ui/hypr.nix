@@ -1,10 +1,7 @@
 { pkgs, ... }:
 
 {
-  imports = [
-    ./ly.nix
-    ./plymouth.nix
-  ];
+  imports = [ ./ly.nix ];
 
   programs.hyprland = {
     enable = true;
