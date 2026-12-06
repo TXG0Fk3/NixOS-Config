@@ -8,9 +8,6 @@
   ...
 }:
 
-let
-  equibop = pkgs.callPackage (home-modules + "/packages/equibop.nix") { };
-in
 {
   imports = [
     ./gsr.nix
@@ -133,7 +130,7 @@ in
         ConditionEnvironment = "WAYLAND_DISPLAY";
       };
       Service = {
-        ExecStart = "${equibop}/bin/equibop --start-minimized";
+        ExecStart = "${pkgs.equibop}/bin/equibop --start-minimized";
         Restart = "on-failure";
         RestartSec = "2s";
       };
