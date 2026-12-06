@@ -221,6 +221,12 @@
 
   # Services
   services = {
+    ananicy = {
+      enable = true;
+      package = pkgs.ananicy-cpp;
+      rulesProvider = pkgs.ananicy-rules-cachyos;
+    };
+    irqbalance.enable = true;
     lact.enable = true;
     tailscale = {
       enable = true;
