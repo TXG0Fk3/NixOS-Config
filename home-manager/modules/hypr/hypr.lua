@@ -118,7 +118,8 @@ hl.config({
 
         follow_mouse = 1,
 
-        sensitivity = -0.5,
+        accel_profile = "flat",
+        sensitivity = 0,
     },
 })
 
