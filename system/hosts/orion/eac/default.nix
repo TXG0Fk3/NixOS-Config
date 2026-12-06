@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   extendModules,
@@ -8,7 +9,7 @@
 
 let
   cfg = config.orion.eac;
-  cachyos = pkgs.cachyosKernels;
+  cachyos = pkgs.cachyosEac;
   esp = config.boot.loader.efi.efiSysMountPoint;
   pkiBundle = toString config.boot.lanzaboote.pkiBundle;
 
@@ -17,14 +18,7 @@ let
   eacEntryFile = "${esp}/loader/entries/cachyos-eac.conf";
   eacCustomDbDer = "${pkiBundle}/keys/custom/db/cachyos-eac-ca.der";
   eacCaDer = "${cachyos.cachyos-eac-signing-key}/cachyos-eac-ca.der";
-  eacCaCrt =
-    pkgs.runCommand "cachyos-eac-ca.crt"
-      {
-        nativeBuildInputs = [ pkgs.openssl ];
-      }
-      ''
-        openssl x509 -inform DER -in "${eacCaDer}" -out "$out"
-      '';
+  eacCaCrt = "${cachyos.cachyos-eac-signing-key}/cachyos-eac-ca.crt";
 
   scripts = import ./scripts.nix {
     inherit
@@ -84,6 +78,8 @@ let
   );
 in
 {
+  imports = [ inputs.nix-cachyos-eac.nixosModules.default ];
+
   options.orion.eac = {
     enable = lib.mkOption {
       type = lib.types.bool;
@@ -123,36 +119,9 @@ in
         });
       '';
 
-      systemd.tmpfiles.rules = [
-        "d /var/lib/easyanticheat_eos 0755 root root -"
-        "d /var/lib/easyanticheat_eos/authorizedusers 0755 root root -"
-        "f /var/lib/easyanticheat_eos/authorizedusers/1000 0644 root root -"
-      ];
-
-      systemd.sockets.easyanticheat_eos = {
-        description = "Easy Anti-Cheat (Epic Online Services) - starts the anti-cheat service when a protected game launches";
-        documentation = [ "https://easy.ac" ];
-        wantedBy = [ "sockets.target" ];
-        unitConfig.ConditionKernelCommandLine = "lockdown=integrity";
-        socketConfig.ListenSequentialPacket = "@easyanticheat_eos";
-      };
-
-      systemd.services.easyanticheat_eos = {
-        description = "Easy Anti-Cheat (Epic Online Services)";
-        documentation = [ "https://easy.ac" ];
-        requires = [ "easyanticheat_eos.socket" ];
-        unitConfig = {
-          StartLimitIntervalSec = 10;
-          StartLimitBurst = 20;
-        };
-        serviceConfig = {
-          ExecStart = "${pkgs.eacService}/bin/easyanticheat_eos";
-          Type = "notify";
-          NotifyAccess = "main";
-          NonBlocking = true;
-          TimeoutStartSec = 10;
-          Environment = "EAC_MODE_SERVICE=1";
-        };
+      services.easyanticheat-eos = {
+        enable = true;
+        package = cachyos.easyanticheat-eos-service;
       };
     })
 

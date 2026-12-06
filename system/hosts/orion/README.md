@@ -41,5 +41,5 @@ Make sure these UEFI/BIOS settings are enabled before setup:
 
 - [eac/default.nix](eac/default.nix) — Isolated child NixOS system (`extendModules`), ESP activation sync, Polkit rule, and `easyanticheat_eos` socket/service
 - [eac/scripts.nix](eac/scripts.nix) — `eac-boot`, `eac-enroll`, and `eac-status` CLI helpers
-- [overlays.nix](overlays.nix) — Exposes `cachyosKernels` (from `nix-cachyos-kernel`) and `eacService` (from `eac-service` flake input)
-- [eacService.nix](../../modules/packages/eacService.nix) — Patched `easyanticheat_eos` service binary from Epic Games CDN
+- [overlays.nix](overlays.nix) — Exposes `cachyosEac` (from `github:TXG0Fk3/nix-cachyos-eac`) and `linuxPackages_betelgeuse`
+- [`TXG0Fk3/nix-cachyos-eac`](https://github.com/TXG0Fk3/nix-cachyos-eac) — Pre-signed `cachyos-v3` EAC kernel, `systemd-boot-cachyos-signed`, `cachyos-eac-signing-key`, `easyanticheat_eos` service, and `services.easyanticheat-eos` NixOS module
