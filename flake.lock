@@ -5,11 +5,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796270406,
-        "narHash": "sha256-LINdpdjrwE6YB6DxU4v5PwgX0ZVfW2CuAZU+NJVHN8U=",
+        "lastModified": 1796477413,
+        "narHash": "sha256-ceFtzBHVJa+LdHVk7PZvHlx1eB4bSqx2xAlKty4YJwE=",
         "owner": "TXG0Fk3",
         "repo": "artcraft-nix",
-        "rev": "c709f4a55eb3ab2eb495fa7180c5cedfe42dfd24",
+        "rev": "6f59bb957ff802127c286fa359f959fadaa5ce28",
         "type": "github"
       },
       "original": {
@@ -31,18 +31,6 @@
         "owner": "ipetkov",
         "repo": "crane",
         "type": "github"
-      }
-    },
-    "eac-service": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-zzstptuDk8vkfBDxSMlnzpDdfCcz6rMhL0q1HpQ6gjU=",
-        "type": "file",
-        "url": "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup"
       }
     },
     "edged": {
@@ -138,11 +126,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796309565,
-        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
+        "lastModified": 1796531267,
+        "narHash": "sha256-ysnoZQCDLU6IQngeqSZJER3urOWMvDqWuGi0Xm8SxIo=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
+        "rev": "df57e4d27a642957a263e43d94ead63b323a2e27",
         "type": "github"
       },
       "original": {
@@ -175,6 +163,26 @@
         "type": "github"
       }
     },
+    "nix-cachyos-eac": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796534238,
+        "narHash": "sha256-Rszr4nVcE6vVqXUYszzJPl2FfnESw/NKU11vcexlLaE=",
+        "owner": "TXG0Fk3",
+        "repo": "nix-cachyos-eac",
+        "rev": "c3b8eb658f9209d85aaa59b8b2a624e41b59bc15",
+        "type": "github"
+      },
+      "original": {
+        "owner": "TXG0Fk3",
+        "repo": "nix-cachyos-eac",
+        "type": "github"
+      }
+    },
     "nix-cachyos-kernel": {
       "inputs": {
         "flake-compat": "flake-compat_2",
@@ -182,11 +190,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796324708,
-        "narHash": "sha256-7W63JNhFDRhchu7g0PNxQv2BP8JtYcroLytRamRosWY=",
+        "lastModified": 1796513996,
+        "narHash": "sha256-CQL+HmYcifw3fJevF5RblzisI2PtHKJ1e7bgZ3/G6Xo=",
         "owner": "xddxdd",
         "repo": "nix-cachyos-kernel",
-        "rev": "241f3250c2a700c5b9deb0db559b3ddff73528f4",
+        "rev": "478b9f7d63f69c4db8a502626db02bd6c457cfbc",
         "type": "github"
       },
       "original": {
@@ -286,11 +294,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796294078,
-        "narHash": "sha256-5IgEvRSczvTqDjAjoFyZSVPS67GxWSTKrcBepJylzaw=",
+        "lastModified": 1796497244,
+        "narHash": "sha256-GaA1T3133ba67LHkcnSEELOVLJjlrnKm3ZtBelxnkEw=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "106a27cc58e9502a6faeea413a0206a6d517c66b",
+        "rev": "d9de78928f73d383d88bf4a88ed919277fad33fb",
         "type": "github"
       },
       "original": {
@@ -341,10 +349,10 @@
     "root": {
       "inputs": {
         "artcraft": "artcraft",
-        "eac-service": "eac-service",
         "edged": "edged",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
+        "nix-cachyos-eac": "nix-cachyos-eac",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nix-flatpak": "nix-flatpak",
         "nix-index-database": "nix-index-database",
