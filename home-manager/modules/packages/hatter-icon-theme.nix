@@ -3,50 +3,28 @@
   stdenvNoCC,
   fetchFromGitHub,
   gtk3,
-  rsync,
 }:
-stdenvNoCC.mkDerivation (_finalAttrs: {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "hatter-icon-theme";
-  version = "4.0";
+  version = "4.2";
 
   src = fetchFromGitHub {
     owner = "Mibea";
     repo = "Hatter";
-    rev = "V4.0";
-    hash = "sha256-eEoa24v9gJ/Ka4MwMmetua9o/S33nq+P2mOcSb1gN6o=";
+    rev = "V4.2";
+    hash = "sha256-YNuvLImn5MeDz9CH/0qn9xrlAkmXxJPY0ziDKyaXRYA=";
   };
 
-  nativeBuildInputs = [
-    gtk3
-    rsync
-  ];
+  nativeBuildInputs = [ gtk3 ];
 
-  postPatch = ''
-    substituteInPlace Build-Hatter.sh \
-      --replace-fail 'gtk-update-icon-cache -f "$theme"' 'true'
-  '';
-
-  buildPhase = ''
-    runHook preBuild
-
-    bash ./Build-Hatter.sh <<< "1"
-
-    runHook postBuild
-  '';
+  dontBuild = true;
 
   installPhase = ''
     runHook preInstall
 
     mkdir -p "$out/share/icons"
-
-    rm -rf Build/Hatter-kde*
-    cp -a Build/Hatter* "$out/share/icons/"
-
-    for theme in "$out/share/icons"/*/; do
-      if [ -f "$theme/index.theme" ]; then
-        gtk-update-icon-cache -f -q "$theme"
-      fi
-    done
+    bash ./build.sh --dest "$out/share/icons" --version "${finalAttrs.version}" Hatter colours
+    find "$out/share/icons" -xtype l -delete
 
     runHook postInstall
   '';
