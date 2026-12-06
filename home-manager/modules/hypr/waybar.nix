@@ -66,6 +66,7 @@ in
           "network"
           "custom/focus"
           "hyprland/submap"
+          "custom/eac"
         ];
         modules-center = [
           "hyprland/window"
@@ -89,6 +90,14 @@ in
           format = "";
           tooltip = false;
           on-click = "${pkgs.rofi}/bin/rofi -show drun";
+          on-click-right = "power-menu";
+        };
+
+        "custom/eac" = {
+          return-type = "json";
+          interval = "once";
+          exec-if = "${pkgs.coreutils}/bin/uname -r | ${pkgs.gnugrep}/bin/grep -q -- '-cachyos-eac$'";
+          exec = ''printf '{"text":"EAC","tooltip":"Booted into CachyOS EAC kernel (lockdown=integrity)"}\n' '';
         };
 
         "hyprland/workspaces" = {
@@ -554,6 +563,7 @@ in
           border-color: ${c.fg};
       }
 
+      #custom-eac,
       #submap {
           background-color: ${c.bg};
           color: ${c.accent};
