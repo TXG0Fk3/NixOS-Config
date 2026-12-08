@@ -51,7 +51,6 @@ let
             "sysctl.kernel.kexec_load_disabled=1"
           ];
         };
-        hardware.amdgpu.overdrive.enable = lib.mkForce false;
         security.lsm = lib.mkForce [
           "landlock"
           "lockdown"
