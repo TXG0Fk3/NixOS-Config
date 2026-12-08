@@ -144,6 +144,24 @@ let
       clear
     fi
   '';
+
+  # Fix ly 1.5.0 exiting waitpid early on EINTR (SIGINT/SIGWINCH), which
+  # prematurely calls pam_close_session and leaves logind sessions in State=closing
+  lyPatched = pkgs.ly.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace src/auth.zig \
+        --replace-fail \
+          '_ = std.posix.system.waitpid(child_pid, &child_status, 0);' \
+          'while (std.posix.errno(std.posix.system.waitpid(child_pid, &child_status, 0)) == .INTR) {}'
+      substituteInPlace src/main.zig \
+        --replace-fail \
+          '_ = std.posix.system.waitpid(session_pid, &session_status, 0);' \
+          'while (std.posix.errno(std.posix.system.waitpid(session_pid, &session_status, 0)) == .INTR) {}' \
+        --replace-fail \
+          '_ = std.c.waitpid(session_pid, &status, 0);' \
+          'while (std.posix.errno(std.c.waitpid(session_pid, &status, 0)) == .INTR) {}'
+    '';
+  });
 in
 {
   imports = [ ./ly-autologin.nix ];
@@ -151,6 +169,7 @@ in
   # Display Manager
   services.displayManager.ly = {
     enable = true;
+    package = lyPatched;
     x11Support = false;
     settings = {
       animation = "lua";
