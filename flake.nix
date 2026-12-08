@@ -34,6 +34,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     artcraft.url = "github:TXG0Fk3/artcraft-nix";
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =

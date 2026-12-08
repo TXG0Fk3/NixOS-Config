@@ -49,53 +49,59 @@
     hydra = "kitten ssh admin@192.168.1.112";
     hydra-reboot = "ssh -t admin@192.168.1.112 sudo systemctl reboot";
     nfu = "nix flake update";
+    nfu-llm = "nix flake update llm-agents";
     nr = "nh os switch .";
     nr-hydra = "nixos-rebuild boot --flake .#Hydra --target-host admin@192.168.1.112 --sudo --ask-sudo-password";
     nrb = "nh os boot .";
   };
 
   # User Packages
-  home.packages = with pkgs; [
-    # Network & Streaming & Sharing
-    equibop
-    localsend
-    proton-vpn
-    cloudflared
+  home.packages =
+    (with pkgs; [
+      # Network & Streaming & Sharing
+      equibop
+      fluxer-bin
+      localsend
+      proton-vpn
+      cloudflared
 
-    # Productivity / Knowledge
-    antigravity-cli
-    antigravity-hub
-    github-copilot-cli
-    gnome-feeds
-    obsidian
-    opencode
+      # Productivity / Knowledge
+      gnome-feeds
+      obsidian
 
-    # Media & Utilities
-    gnome-calculator
-    bluetui
-    eartag
-    file-roller
-    fragments
-    gapless
-    loupe
-    mousai
-    musicpresence
-    parabolic
-    showtime
+      # Media & Utilities
+      gnome-calculator
+      bluetui
+      eartag
+      file-roller
+      fragments
+      gapless
+      loupe
+      mousai
+      musicpresence
+      parabolic
+      showtime
 
-    # System Tools
-    baobab
-    cryptomator
+      # System Tools
+      baobab
+      cryptomator
 
-    # Remote Access
-    remmina
-    scrcpy
+      # Remote Access
+      remmina
+      scrcpy
 
-    # Games
-    (epic-games-launcher.override {
-      extraEnv.LD_PRELOAD = "libgamemodeauto.so.0";
-    })
-  ];
+      # Games
+      (epic-games-launcher.override {
+        extraEnv.LD_PRELOAD = "libgamemodeauto.so.0";
+      })
+    ])
+    ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
+      # AI Agents
+      antigravity-cli
+      antigravity-hub
+      copilot-cli
+      opencode
+    ]);
 
   # UI
   hypr = {
