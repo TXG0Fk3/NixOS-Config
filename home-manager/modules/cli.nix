@@ -239,6 +239,27 @@ in
     zellij = {
       enable = true;
       enableZshIntegration = false;
+      settings = {
+        theme = "monosquare";
+        ui.pane_frames = {
+          rounded_corners = false;
+          border_rounded_corners = false;
+          floating_border_rounded_corners = false;
+        };
+        themes.monosquare = {
+          bg = c.bg;
+          fg = c.fg;
+          black = c.bg;
+          white = c.fg;
+          red = c.red;
+          green = c.green;
+          yellow = c.yellow;
+          blue = c.blue;
+          magenta = c.pink;
+          orange = c.orange;
+          cyan = c.accent;
+        };
+      };
     };
     git = {
       enable = true;
