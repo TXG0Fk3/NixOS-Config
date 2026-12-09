@@ -10,6 +10,16 @@ let
   hex = lib.removePrefix "#";
   font = "${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFontMono-Medium.ttf";
 
+  gamemodeStart = pkgs.writeShellScript "gamemode-start" ''
+    ${pkgs.scx-loader}/bin/scxctl switch -s lavd -m gaming || true
+    ${pkgs.procps}/bin/pkill -RTMIN+14 waybar 2>/dev/null || true
+  '';
+
+  gamemodeEnd = pkgs.writeShellScript "gamemode-end" ''
+    ${pkgs.scx-loader}/bin/scxctl restore || true
+    ${pkgs.procps}/bin/pkill -RTMIN+14 waybar 2>/dev/null || true
+  '';
+
   # MangoHud is configured through MANGOHUD_CONFIG instead of a config file, because Steam
   # games run inside the pressure-vessel container, which does not see the host's /etc.
   # Logs go to ~/.cache because the container also does not share the whole
@@ -113,9 +123,16 @@ in
         ioprio = 0;
         desiredgov = "performance";
       };
+      filter.blacklist = [
+        "EpicGamesLauncher"
+        "QtWebEngineProcess"
+        "WebKitWebProcess"
+        "WebKitNetworkProcess"
+        "WebKitGPUProcess"
+      ];
       custom = {
-        start = "${pkgs.scx-loader}/bin/scxctl switch -s lavd -m gaming";
-        end = "${pkgs.scx-loader}/bin/scxctl restore";
+        start = "${gamemodeStart}";
+        end = "${gamemodeEnd}";
       };
     };
   };
@@ -146,6 +163,7 @@ in
     wantedBy = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
     path = with pkgs; [
+      inotify-tools
       procps
       systemd
     ];
@@ -155,12 +173,23 @@ in
     };
     script = ''
       declare -A seen=()
+      steam_dir="$HOME/.local/share/Steam"
       while true; do
         for old_pid in "''${!seen[@]}"; do
           if [ ! -d "/proc/$old_pid" ]; then
             unset 'seen[$old_pid]'
           fi
         done
+
+        if ! pgrep -u "$UID" -x steam >/dev/null 2>&1; then
+          if [ -d "$steam_dir" ]; then
+            inotifywait -qq -e create,close_write,moved_to "$steam_dir" || sleep 2
+          else
+            mkdir -p "$HOME/.local/share"
+            inotifywait -qq -e create,moved_to "$HOME/.local/share" || sleep 5
+          fi
+          continue
+        fi
 
         # Steam launches every game (native and Proton) via:
         #   reaper SteamLaunch AppId=<id> -- ...
@@ -177,13 +206,19 @@ in
           fi
         done < <(pgrep -u "$UID" -f 'SteamLaunch AppId=' 2>/dev/null || true)
 
-        sleep 3
+        sleep 2
       done
     '';
   };
 
   # MangoHud, LSFG-VK & Gaming Tools
   environment.systemPackages = with pkgs; [
+    (epic-games-launcher.override {
+      extraEnv = {
+        LD_PRELOAD = "libgamemodeauto.so.0";
+        MANGOHUD = "1";
+      };
+    })
     lsfg-vk
     lsfg-vk-ui
     mangohud

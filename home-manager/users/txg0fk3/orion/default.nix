@@ -92,9 +92,6 @@
 
       # Games
       mcpelauncher-ui-qt
-      (epic-games-launcher.override {
-        extraEnv.LD_PRELOAD = "libgamemodeauto.so.0";
-      })
     ])
     ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
       # AI Agents

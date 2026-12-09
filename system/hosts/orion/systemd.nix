@@ -11,6 +11,7 @@
     wantedBy = [ "multi-user.target" ];
     after = [ "dmemcg-booster-system.service" ];
     unitConfig.ConditionPathExists = "/sys/fs/cgroup/dmem.capacity";
+    path = [ pkgs.inotify-tools ];
     serviceConfig.Restart = "always";
     script = ''
       shopt -s nullglob nocaseglob
@@ -19,7 +20,8 @@
       # so games filling 8 GiB VRAM do not evict Wayland scanout buffers.
       hypr_reserve=268435456
 
-      while true; do
+      apply() {
+        local cap vram_dev hypr_low wm scope p
         cap=$(<"$root/dmem.capacity")
         vram_dev=''${cap%% *}
         hypr_low="$vram_dev $hypr_reserve"
@@ -47,7 +49,32 @@
             p=''${p%/*}
           done
         done
-        sleep 5
+      }
+
+      prev_watches=""
+      while true; do
+        apply
+
+        watch_dirs=("$root/user.slice")
+        for d in \
+          "$root"/user.slice/user-*.slice \
+          "$root"/user.slice/user-*.slice/user@*.service \
+          "$root"/user.slice/user-*.slice/user@*.service/session.slice \
+          "$root"/user.slice/user-*.slice/user@*.service/app.slice \
+          "$root"/user.slice/user-*.slice/user@*.service/app.slice/app-*.slice
+        do
+          [ -d "$d" ] && watch_dirs+=("$d")
+        done
+
+        cur_watches="''${watch_dirs[*]}"
+        if [ "$cur_watches" != "$prev_watches" ]; then
+          prev_watches="$cur_watches"
+          # Brief settle pass while login/session slices finish appearing
+          sleep 0.5
+          continue
+        fi
+
+        inotifywait -qq -e create "''${watch_dirs[@]}" || sleep 1
       done
     '';
   };

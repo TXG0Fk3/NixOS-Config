@@ -67,6 +67,7 @@ in
           "custom/focus"
           "hyprland/submap"
           "custom/eac"
+          "custom/gamemode"
         ];
         modules-center = [
           "hyprland/window"
@@ -98,6 +99,34 @@ in
           interval = "once";
           exec-if = "${pkgs.coreutils}/bin/uname -r | ${pkgs.gnugrep}/bin/grep -q -- '-cachyos-eac$'";
           exec = ''printf '{"text":"EAC","tooltip":"Booted into CachyOS EAC kernel (lockdown=integrity)"}\n' '';
+        };
+
+        "custom/gamemode" = {
+          exec = pkgs.writeShellScript "waybar-gamemode" ''
+            out=$(${pkgs.systemd}/bin/busctl --user get-property \
+              com.feralinteractive.GameMode \
+              /com/feralinteractive/GameMode \
+              com.feralinteractive.GameMode \
+              ClientCount 2>/dev/null) || exit 0
+            count=''${out##* }
+            [ "''${count:-0}" -gt 0 ] 2>/dev/null || exit 0
+
+            sched=$(/run/current-system/sw/bin/scxctl get 2>/dev/null || true)
+            gov=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || true)
+
+            tooltip="GameMode: Active ($count)"
+            [ -n "$sched" ] && tooltip="$tooltip"$'\n'"Scheduler: $sched"
+            [ -n "$gov" ] && tooltip="$tooltip"$'\n'"Governor: $gov"
+
+            ${pkgs.jq}/bin/jq -nc --arg tooltip "$tooltip" '{
+              text: "GAME",
+              tooltip: $tooltip
+            }'
+          '';
+          return-type = "json";
+          interval = 5;
+          signal = 14;
+          tooltip = true;
         };
 
         "hyprland/workspaces" = {
@@ -568,6 +597,14 @@ in
           background-color: ${c.bg};
           color: ${c.accent};
           border: 1px solid ${c.accent};
+          padding: 2px 10px;
+          margin-right: 6px;
+      }
+
+      #custom-gamemode {
+          background-color: ${c.bg};
+          color: ${c.green};
+          border: 1px solid ${c.green};
           padding: 2px 10px;
           margin-right: 6px;
       }
