@@ -58,7 +58,6 @@ let
           "integrity"
           "bpf"
         ];
-        systemd.services.dmem-low.unitConfig.ConditionPathExists = "/sys/fs/cgroup/dmem.capacity";
       }
     ];
   };

@@ -107,11 +107,79 @@ in
   programs.gamescope.enable = true;
   programs.gamemode = {
     enable = true;
-    settings.general = {
-      renice = 10;
-      ioprio = 0;
-      desiredgov = "performance";
+    settings = {
+      general = {
+        renice = 10;
+        ioprio = 0;
+        desiredgov = "performance";
+      };
+      custom = {
+        start = "${pkgs.scx-loader}/bin/scxctl switch -s lavd -m gaming";
+        end = "${pkgs.scx-loader}/bin/scxctl restore";
+      };
     };
+  };
+
+  # sched_ext dynamic CPU scheduler (bpfland on desktop, lavd gaming via GameMode)
+  services.scx-loader = {
+    enable = true;
+    config = {
+      default_sched = "scx_bpfland";
+      default_mode = "Auto";
+    };
+  };
+
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.scx.loader.manage-schedulers" &&
+          subject.isInGroup("gamemode") &&
+          subject.local &&
+          subject.active) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
+
+  # Auto-register all Steam games with GameMode without LD_PRELOAD on Steam UI
+  systemd.user.services.steam-gamemode = {
+    description = "Auto-register Steam game launches with GameMode";
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    path = with pkgs; [
+      procps
+      systemd
+    ];
+    serviceConfig = {
+      Restart = "on-failure";
+      RestartSec = "5s";
+    };
+    script = ''
+      declare -A seen=()
+      while true; do
+        for old_pid in "''${!seen[@]}"; do
+          if [ ! -d "/proc/$old_pid" ]; then
+            unset 'seen[$old_pid]'
+          fi
+        done
+
+        # Steam launches every game (native and Proton) via:
+        #   reaper SteamLaunch AppId=<id> -- ...
+        while read -r pid; do
+          [ -n "$pid" ] || continue
+          if [ -z "''${seen[$pid]:-}" ]; then
+            if busctl --user call \
+              com.feralinteractive.GameMode \
+              /com/feralinteractive/GameMode \
+              com.feralinteractive.GameMode \
+              RegisterGameByPID ii "$$" "$pid" >/dev/null 2>&1; then
+              seen[$pid]=1
+            fi
+          fi
+        done < <(pgrep -u "$UID" -f 'SteamLaunch AppId=' 2>/dev/null || true)
+
+        sleep 3
+      done
+    '';
   };
 
   # MangoHud, LSFG-VK & Gaming Tools
