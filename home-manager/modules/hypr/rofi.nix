@@ -225,6 +225,7 @@ in
       show-icons = false;
       font = "JetBrains Mono 10";
       drun-display-format = "{name}";
+      drun.gio-launch = false;
       run-command = "uwsm app -- {cmd}";
     };
 
