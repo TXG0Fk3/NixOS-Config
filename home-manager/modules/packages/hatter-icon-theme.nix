@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "hatter-icon-theme";
-  version = "4.2";
+  version = "4.3";
 
   src = fetchFromGitHub {
     owner = "Mibea";
     repo = "Hatter";
-    rev = "V4.2";
-    hash = "sha256-YNuvLImn5MeDz9CH/0qn9xrlAkmXxJPY0ziDKyaXRYA=";
+    rev = "V4.3";
+    hash = "sha256-bUGTMS2sblW91oEKOKmXBrgAvRlMF/IIK5F8sN3Kl0I=";
   };
 
   nativeBuildInputs = [ gtk3 ];
