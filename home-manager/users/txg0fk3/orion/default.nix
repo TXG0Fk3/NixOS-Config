@@ -91,6 +91,7 @@
       scrcpy
 
       # Games
+      mcpelauncher-ui-qt
       (epic-games-launcher.override {
         extraEnv.LD_PRELOAD = "libgamemodeauto.so.0";
       })
@@ -112,7 +113,6 @@
 
   # Flatpaks
   services.flatpak.packages = [
-    "io.mrarm.mcpelauncher"
     "org.vinegarhq.Sober"
   ];
 
