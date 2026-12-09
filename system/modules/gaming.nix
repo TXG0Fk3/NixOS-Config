@@ -20,6 +20,16 @@ let
     ${pkgs.procps}/bin/pkill -RTMIN+14 waybar 2>/dev/null || true
   '';
 
+  # Work around upstream gamemode bug where IOPRIO_DONT_SET ("off") falls through to CLAMP(0, 7, value)
+  gamemodePatched = pkgs.gamemode.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace daemon/gamemode-config.c \
+        --replace-fail \
+          'if (IOPRIO_RESET_DEFAULT == value) {' \
+          'if (IOPRIO_DONT_SET == value) { /* keep disabled */ } else if (IOPRIO_RESET_DEFAULT == value) {'
+    '';
+  });
+
   # MangoHud is configured through MANGOHUD_CONFIG instead of a config file, because Steam
   # games run inside the pressure-vessel container, which does not see the host's /etc.
   # Logs go to ~/.cache because the container also does not share the whole
@@ -117,10 +127,11 @@ in
   programs.gamescope.enable = true;
   programs.gamemode = {
     enable = true;
+    package = gamemodePatched;
     settings = {
       general = {
-        renice = 10;
-        ioprio = 0;
+        renice = 0;
+        ioprio = "off";
         desiredgov = "performance";
       };
       filter.blacklist = [
