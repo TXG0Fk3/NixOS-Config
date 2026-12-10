@@ -39,6 +39,75 @@ let
     fi
   '';
 
+  mediaOsd = pkgs.writeShellScriptBin "media-osd" ''
+    case "''${1:-}" in
+      play-pause|next|previous) ${pkgs.playerctl}/bin/playerctl "$1" 2>/dev/null || exit 0 ;;
+      *) exit 0 ;;
+    esac
+
+    # Give MPRIS players a moment to update status/metadata after track or state change
+    ${pkgs.coreutils}/bin/sleep 0.15
+
+    status=$(${pkgs.playerctl}/bin/playerctl status 2>/dev/null || true)
+    [ -n "$status" ] || exit 0
+
+    title=$(${pkgs.playerctl}/bin/playerctl metadata title 2>/dev/null || true)
+    artist=$(${pkgs.playerctl}/bin/playerctl metadata artist 2>/dev/null || true)
+    art_url=$(${pkgs.playerctl}/bin/playerctl metadata mpris:artUrl 2>/dev/null || true)
+
+    icon_args=()
+    case "$art_url" in
+      file://*)
+        local_art="''${art_url#file://}"
+        local_art=''${local_art//\\/\\\\}
+        printf -v local_art '%b' "''${local_art//%/\\x}"
+        [ -s "$local_art" ] && icon_args=(-i "$local_art")
+        ;;
+      http://*|https://*)
+        cache_dir="''${XDG_CACHE_HOME:-$HOME/.cache}/media-osd"
+        ${pkgs.coreutils}/bin/mkdir -p "$cache_dir"
+        hash=$(printf '%s' "$art_url" | ${pkgs.coreutils}/bin/sha256sum | ${pkgs.gawk}/bin/awk '{print $1}')
+        cached="$cache_dir/$hash"
+        if [ ! -s "$cached" ]; then
+          tmp="$cache_dir/.$hash.$$.tmp"
+          if ${pkgs.curl}/bin/curl -fsSL --max-time 2 -o "$tmp" "$art_url" 2>/dev/null && [ -s "$tmp" ]; then
+            ${pkgs.coreutils}/bin/mv -f "$tmp" "$cached"
+          else
+            ${pkgs.coreutils}/bin/rm -f "$tmp"
+          fi
+        fi
+        if [ -s "$cached" ]; then
+          icon_args=(-i "$cached")
+          # Keep only the 30 most recent cached covers
+          (cd "$cache_dir" && ${pkgs.coreutils}/bin/ls -t 2>/dev/null | ${pkgs.coreutils}/bin/tail -n +31 | ${pkgs.findutils}/bin/xargs -r ${pkgs.coreutils}/bin/rm -f) >/dev/null 2>&1 || true
+        fi
+        ;;
+    esac
+
+    escape_pango() {
+      local s="$1"
+      s=''${s//&/&amp;}
+      s=''${s//</&lt;}
+      s=''${s//>/&gt;}
+      printf '%s' "$s"
+    }
+
+    title=$(escape_pango "''${title:-Unknown}")
+    artist=$(escape_pango "$artist")
+
+    if [ -n "$artist" ]; then
+      body="$title"$'\n'"$artist"
+    else
+      body="$title"
+    fi
+
+    if [ "$status" = "Playing" ]; then
+      ${pkgs.dunst}/bin/dunstify -a "media-osd" -r 2595 -u normal -t 2000 "''${icon_args[@]}" "󰐊 PLAYING" "$body"
+    else
+      ${pkgs.dunst}/bin/dunstify -a "media-osd" -r 2595 -u low -t 2000 "''${icon_args[@]}" "󰏤 PAUSED" "$body"
+    fi
+  '';
+
   systemdFailedNotify = pkgs.writeShellScriptBin "systemd-failed-notify" ''
     state_file="''${XDG_RUNTIME_DIR:-/tmp}/systemd-failed-notify.state"
     force=0
@@ -90,6 +159,7 @@ in
   home.packages = [
     volumeOsd
     micOsd
+    mediaOsd
     systemdFailedNotify
   ];
 
@@ -195,6 +265,11 @@ in
       systemd_failed = {
         appname = "systemd-failed-notify";
         override_pause_level = 100;
+      };
+
+      media_osd = {
+        appname = "media-osd";
+        max_icon_size = 64;
       };
     };
   };
