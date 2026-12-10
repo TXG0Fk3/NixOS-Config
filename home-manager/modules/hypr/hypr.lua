@@ -250,6 +250,7 @@ hl.bind(mainMod .. " + F4",           hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
 hl.bind(mainMod .. " + SHIFT + F4",   hl.dsp.exec_cmd("zen-mode toggle"))
 
 -- Volume OSD
+hl.bind(mainMod .. " + F5",      hl.dsp.exec_cmd("kitty wiremix", { float = true, size = {1000, 600} }))
 hl.bind("CONTROL + ALT + A",     hl.dsp.exec_cmd("volume-osd down"), { locked = true, repeating = true })
 hl.bind("CONTROL + ALT + S",     hl.dsp.exec_cmd("volume-osd mute"), { locked = true })
 hl.bind("CONTROL + ALT + D",     hl.dsp.exec_cmd("volume-osd up"),   { locked = true, repeating = true })
