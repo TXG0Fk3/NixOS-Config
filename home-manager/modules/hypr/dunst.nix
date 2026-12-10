@@ -38,12 +38,83 @@ let
       ${pkgs.dunst}/bin/dunstify -a "mic-osd" -r 2594 -u normal -t 1500 "MICROPHONE" "LIVE"
     fi
   '';
+
+  systemdFailedNotify = pkgs.writeShellScriptBin "systemd-failed-notify" ''
+    state_file="''${XDG_RUNTIME_DIR:-/tmp}/systemd-failed-notify.state"
+    force=0
+    [ "''${1:-}" = "--force" ] && force=1
+
+    failed_sys=$(
+      ${pkgs.systemd}/bin/systemctl --failed --no-legend --plain 2>/dev/null \
+        | ${pkgs.gawk}/bin/awk 'NF { print "[sys] " $1 }' \
+        || true
+    )
+    failed_usr=$(
+      ${pkgs.systemd}/bin/systemctl --user --failed --no-legend --plain 2>/dev/null \
+        | ${pkgs.gawk}/bin/awk 'NF { print "[user] " $1 }' \
+        || true
+    )
+
+    combined=$(printf '%s\n%s\n' "$failed_sys" "$failed_usr" | ${pkgs.gnugrep}/bin/grep -v '^$' | ${pkgs.coreutils}/bin/sort -u || true)
+
+    if [ -z "$combined" ]; then
+      ${pkgs.coreutils}/bin/rm -f "$state_file"
+      exit 0
+    fi
+
+    prev=""
+    [ -r "$state_file" ] && prev=$(<"$state_file")
+    if [ "$force" -eq 0 ] && [ "$combined" = "$prev" ]; then
+      exit 0
+    fi
+
+    printf '%s' "$combined" > "$state_file"
+
+    total=$(printf '%s\n' "$combined" | ${pkgs.coreutils}/bin/wc -l)
+    body=$(printf '%s\n' "$combined" | ${pkgs.coreutils}/bin/head -n 10)
+    if [ "$total" -gt 10 ]; then
+      body="$body"$'\n'"...and $(( total - 10 )) more"
+    fi
+
+    # Critical urgency + timeout 0 keeps the notification pinned until dismissed manually
+    ${pkgs.dunst}/bin/dunstify \
+      -a "systemd-failed-notify" \
+      -r 2598 \
+      -u critical \
+      -t 0 \
+      "SYSTEMD FAILED ($total)" \
+      "$body"
+  '';
 in
 {
   home.packages = [
     volumeOsd
     micOsd
+    systemdFailedNotify
   ];
+
+  systemd.user = {
+    services.systemd-failed-notify = {
+      Unit = {
+        Description = "Notify on failed systemd system/user units";
+        After = [ "graphical-session.target" ];
+        PartOf = [ "graphical-session.target" ];
+      };
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${systemdFailedNotify}/bin/systemd-failed-notify";
+      };
+    };
+
+    timers.systemd-failed-notify = {
+      Unit.Description = "Periodically check for failed systemd units";
+      Timer = {
+        OnActiveSec = "10s";
+        OnUnitActiveSec = "5m";
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+  };
 
   services.dunst = {
     enable = true;
@@ -118,6 +189,11 @@ in
 
       zen_mode = {
         appname = "zen-mode";
+        override_pause_level = 100;
+      };
+
+      systemd_failed = {
+        appname = "systemd-failed-notify";
         override_pause_level = 100;
       };
     };
