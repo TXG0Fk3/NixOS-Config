@@ -9,6 +9,151 @@ let
   c = colors;
   cacheDir = "${config.xdg.cacheHome}/cliphist-thumbs";
 
+  rofiKeybinds =
+    let
+      extractor = pkgs.writeText "extract-keybinds.lua" ''
+        colors = setmetatable({}, { __index = function() return "000000" end })
+        function rgba(h, a) return "rgba(" .. h .. (a or "ff") .. ")" end
+
+        local submap = nil
+        local binds = {}
+
+        local function summarize_exec(cmd)
+          local clean = cmd:gsub("^uwsm app %-%- ", "")
+          if clean:find("dunstctl set%-paused toggle", 1, false) then
+            return "Toggle Do Not Disturb (DND)"
+          elseif clean:find("hyprsunset", 1, false) then
+            return "Toggle night light (hyprsunset)"
+          elseif clean:find("syncthing%.service", 1, false) then
+            return "Toggle Syncthing"
+          elseif clean:find("hyprctl monitors", 1, false) then
+            return "Toggle secondary monitor"
+          elseif clean:find("hyprshot %-m output", 1, false) then
+            return "Screenshot output"
+          elseif clean:find("hyprshot %-m window", 1, false) then
+            return "Screenshot window"
+          elseif clean:find("hyprshot %-m region", 1, false) then
+            return "Screenshot region"
+          end
+          return clean
+        end
+
+        local function fmt_val(v)
+          if type(v) == "table" then
+            local parts = {}
+            for k, val in pairs(v) do
+              parts[#parts + 1] = tostring(k) .. "=" .. fmt_val(val)
+            end
+            table.sort(parts)
+            return "{" .. table.concat(parts, ", ") .. "}"
+          end
+          return tostring(v)
+        end
+
+        local function fmt_action(prefix, ...)
+          local args = { ... }
+          if prefix == "exec_cmd" and type(args[1]) == "string" then
+            return summarize_exec(args[1])
+          elseif prefix == "window.close" then
+            return "Close active window"
+          elseif prefix == "window.float" then
+            return "Toggle floating"
+          elseif prefix == "window.fullscreen" then
+            if type(args[1]) == "table" and args[1].mode == "maximized" then
+              return "Toggle maximize"
+            end
+            return "Toggle fullscreen"
+          elseif prefix == "window.fullscreen_state" then
+            return "Toggle fake fullscreen"
+          elseif prefix == "window.pseudo" then
+            return "Toggle pseudotile"
+          elseif prefix == "window.pin" then
+            return "Toggle pin window"
+          elseif prefix == "window.drag" then
+            return "Drag window (mouse)"
+          elseif prefix == "window.resize" then
+            if type(args[1]) == "table" and args[1].relative then
+              return string.format("Resize (%+d, %+d)", args[1].x or 0, args[1].y or 0)
+            end
+            return "Resize window (mouse)"
+          elseif prefix == "window.move" and type(args[1]) == "table" then
+            local t = args[1]
+            if t.direction then return "Move window " .. t.direction end
+            if t.workspace then return "Move window to workspace " .. tostring(t.workspace) end
+            if t.into_group then return "Move window into group (" .. t.into_group .. ")" end
+            if t.out_of_group then return "Move window out of group" end
+          elseif prefix == "focus" and type(args[1]) == "table" then
+            local t = args[1]
+            if t.direction then return "Focus " .. t.direction end
+            if t.workspace then return "Workspace " .. tostring(t.workspace) end
+          elseif prefix == "workspace.toggle_special" then
+            return "Toggle scratchpad (" .. tostring(args[1]) .. ")"
+          elseif prefix == "layout" then
+            return "Layout: " .. tostring(args[1])
+          elseif prefix == "group.toggle" then
+            return "Toggle window group"
+          elseif prefix == "group.next" then
+            return "Next window in group"
+          elseif prefix == "group.prev" then
+            return "Previous window in group"
+          elseif prefix == "group.lock" then
+            return "Toggle group lock"
+          elseif prefix == "submap" then
+            if args[1] == "reset" then return "Exit submap" end
+            return "Enter submap: " .. tostring(args[1])
+          end
+          local p = {}
+          for i, a in ipairs(args) do p[i] = fmt_val(a) end
+          return prefix .. "(" .. table.concat(p, ", ") .. ")"
+        end
+
+        local function mk_dsp(prefix)
+          return setmetatable({}, {
+            __index = function(_, k)
+              return mk_dsp(prefix and (prefix .. "." .. k) or k)
+            end,
+            __call = function(_, ...)
+              return fmt_action(prefix or "", ...)
+            end,
+          })
+        end
+
+        hl = setmetatable({
+          dsp = mk_dsp(nil),
+          define_submap = function(name, fn)
+            submap = name
+            fn()
+            submap = nil
+          end,
+          bind = function(combo, action)
+            local tag = submap and ("[" .. submap .. "] ") or ""
+            binds[#binds + 1] = { combo = tag .. combo, action = tostring(action) }
+          end,
+        }, { __index = function() return function() end end })
+
+        for _, f in ipairs(arg) do
+          dofile(f)
+        end
+
+        for _, b in ipairs(binds) do
+          print(string.format("%-30s  %s", b.combo, b.action))
+        end
+      '';
+      keybindsList =
+        pkgs.runCommand "hypr-keybinds.txt"
+          {
+            nativeBuildInputs = [ pkgs.lua ];
+          }
+          ''
+            lua ${extractor} ${config.hypr.extraLuaConfig} ${./hypr.lua} > "$out"
+          '';
+    in
+    pkgs.writeShellScriptBin "rofi-keybinds" ''
+      ${pkgs.rofi}/bin/rofi -dmenu -i -p "Keybinds" \
+        -theme-str 'window { width: 760px; } listview { lines: 16; }' \
+        < "${keybindsList}" >/dev/null || true
+    '';
+
   rofiPowerMenu = pkgs.writeShellScriptBin "power-menu" ''
     if [ -x /run/current-system/sw/bin/eac-boot ]; then
       options=$'Lock\nExit\nReboot\nReboot (EAC)\nPoweroff'
@@ -205,6 +350,7 @@ in
 {
   home.packages = with pkgs; [
     rofimoji
+    rofiKeybinds
     rofiPowerMenu
     clipboardMenu
 
