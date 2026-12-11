@@ -16,6 +16,31 @@ let
     private_browsing = true;
   };
 
+  librewolfAddon = pkgs.writeShellScriptBin "librewolf-addon" ''
+    set -euo pipefail
+
+    if [ "$#" -eq 0 ]; then
+      echo "Usage: librewolf-addon <slug-or-amo-url> [...]" >&2
+      exit 1
+    fi
+
+    for arg in "$@"; do
+      slug="''${arg%/}"
+      slug="''${slug##*/}"
+      resp=$(${pkgs.curl}/bin/curl -fsSL --max-time 10 \
+        "https://addons.mozilla.org/api/v5/addons/addon/$slug/" 2>/dev/null) || {
+        echo "# error: failed to fetch '$slug'" >&2
+        continue
+      }
+      guid=$(printf '%s' "$resp" | ${pkgs.jq}/bin/jq -r '.guid // empty')
+      if [ -z "$guid" ]; then
+        echo "# error: guid not found for '$slug'" >&2
+        continue
+      fi
+      printf '"%s" = addon "%s";\n' "$guid" "$slug"
+    done
+  '';
+
   librewolfBackup = pkgs.writeShellScript "librewolf-backup" ''
     set -euo pipefail
     src="$HOME/.librewolf/default"
@@ -57,6 +82,8 @@ in
   };
 
   config = {
+    home.packages = [ librewolfAddon ];
+
     programs.librewolf = {
       enable = true;
 
