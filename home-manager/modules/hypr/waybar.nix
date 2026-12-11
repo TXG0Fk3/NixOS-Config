@@ -142,7 +142,7 @@ in
           format-disconnected = "OFFLINE";
           interval = 2;
           tooltip = false;
-          on-click = floatTerm "nmtui" 512 512;
+          on-click = floatTerm "wifitui" 720 520;
         };
 
         "hyprland/submap" = {

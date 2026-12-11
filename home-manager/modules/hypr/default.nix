@@ -82,6 +82,7 @@ in
       hyprsunset
 
       wiremix
+      wifitui
       playerctl
       xdg-user-dirs
 

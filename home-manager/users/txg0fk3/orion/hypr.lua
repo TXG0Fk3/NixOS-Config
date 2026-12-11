@@ -85,7 +85,7 @@ local secondaryOff = string.format(
 )
 hl.bind("ALT + Z",            hl.dsp.exec_cmd("gsr-ui-cli toggle-show"))
 hl.bind("SUPER + F6",         hl.dsp.exec_cmd("kitty bluetui", { float = true, size = {800, 560} }))
-hl.bind("SUPER + F7",         hl.dsp.exec_cmd("kitty nmtui",   { float = true, size = {512, 512} }))
+hl.bind("SUPER + F7",         hl.dsp.exec_cmd("kitty wifitui", { float = true, size = {720, 520} }))
 hl.bind("SUPER + F8",         hl.dsp.exec_cmd(
     "sh -c 'if hyprctl monitors | grep -q \"^Monitor " .. secondary.output .. " \"; then hyprctl eval \"" .. secondaryOff .. "\"; else hyprctl reload && zen-mode reapply; fi'"
 ))
