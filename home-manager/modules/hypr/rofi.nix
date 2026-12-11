@@ -346,6 +346,33 @@ let
         ;;
     esac
   '';
+
+  nautilusZoxide = pkgs.writeShellScriptBin "nautilus-zoxide" ''
+    dirs=$(${pkgs.zoxide}/bin/zoxide query -l 2>/dev/null) || dirs=""
+    if [ -z "$dirs" ]; then
+      ${pkgs.dunst}/bin/dunstify -a "nautilus-zoxide" -u low -t 2500 "Nautilus" "No zoxide entries yet"
+      exit 0
+    fi
+
+    chosen=$(
+      printf '%s\n' "$dirs" \
+        | ${pkgs.gnused}/bin/sed "s|^$HOME|~|" \
+        | ${pkgs.rofi}/bin/rofi -dmenu -i -sort -sorting-method fzf -p "Zoxide" \
+          -theme-str 'window { width: 520px; } listview { lines: 8; }'
+    ) || exit 0
+
+    [ -n "$chosen" ] || exit 0
+    target="''${chosen/#\~/$HOME}"
+
+    if [ ! -d "$target" ]; then
+      ${pkgs.zoxide}/bin/zoxide remove "$target" >/dev/null 2>&1 || true
+      ${pkgs.dunst}/bin/dunstify -a "nautilus-zoxide" -u low -t 2500 "Nautilus" "Directory not found (removed from zoxide)"
+      exit 0
+    fi
+
+    ${pkgs.zoxide}/bin/zoxide add "$target"
+    ${pkgs.uwsm}/bin/uwsm app -- ${pkgs.nautilus}/bin/nautilus "$target" >/dev/null 2>&1 &
+  '';
 in
 {
   home.packages = with pkgs; [
@@ -353,6 +380,7 @@ in
     rofiKeybinds
     rofiPowerMenu
     clipboardMenu
+    nautilusZoxide
 
     wl-clipboard
     wtype
