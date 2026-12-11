@@ -139,6 +139,7 @@ hl.bind(mainMod .. " + PERIOD", hl.dsp.exec_cmd("rofimoji --action type"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("clipboard-menu text"))
 hl.bind(mainMod .. " + CONTROL + V", hl.dsp.exec_cmd("clipboard-menu images"))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("clipboard-menu wipe"))
+hl.bind(mainMod .. " + ALT + V", hl.dsp.exec_cmd("clip-qr"))
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ action = "toggle" }))
@@ -291,6 +292,16 @@ hl.window_rule({
     size  = {480, 270},
     float = true,
     pin   = true,
+})
+
+hl.window_rule({
+    name  = "clip-qr",
+    match = { class = "^clip-qr$" },
+
+    size         = {460, 520},
+    float        = true,
+    center       = true,
+    border_color = rgba(colors.accent),
 })
 
 hl.window_rule({
