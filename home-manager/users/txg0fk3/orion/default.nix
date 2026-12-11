@@ -159,4 +159,10 @@
     container_home_prefix="$HOME/.local/share/distrobox"
     SHELL="/bin/bash"
   '';
+
+  # LibreWolf Backup
+  programs.librewolf.backup = {
+    enable = true;
+    directory = "${config.home.homeDirectory}/Backups/Librewolf";
+  };
 }
