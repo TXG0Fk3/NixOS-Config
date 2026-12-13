@@ -12,6 +12,7 @@
   imports = [
     ./gsr.nix
     ./mime.nix
+    ./misc.nix
     (users + "/txg0fk3/common.nix")
     (home-modules + "/bottles.nix")
     (home-modules + "/flatpak.nix")
