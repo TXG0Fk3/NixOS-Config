@@ -30,7 +30,7 @@
     fstrim.enable = true;
     smartd = {
       enable = true;
-      defaults.monitored = "-a -o on -s (S/../.././02|L/../../7/04)";
+      defaults.monitored = "-a -o on";
     };
     udev.extraRules = ''
       # NVMe SSDs

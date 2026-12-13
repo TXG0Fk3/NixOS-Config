@@ -30,6 +30,8 @@
       "udev.log_level=3"
       "rd.udev.log_level=3"
       "vt.global_cursor_default=0"
+      "nvme_core.io_timeout=60"
+      "nvme_core.shutdown_timeout=15"
     ];
     loader = {
       timeout = 3;

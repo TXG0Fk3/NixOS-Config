@@ -21,12 +21,21 @@ let
       src=$(findmnt -no SOURCE --target "${esp}" 2>/dev/null || true)
       [ -n "$src" ] || return 0
       partuuid=$(lsblk -no PARTUUID "$src" 2>/dev/null | head -n1 || true)
-      [ -n "$partuuid" ] || return 0
-      efibootmgr -v 2>/dev/null \
-        | grep -iF "$partuuid" \
-        | grep -iF '\EFI\cachyos-eac\systemd-bootx64.efi' \
-        | sed -n 's/^Boot\([0-9A-F]\{4\}\)\*\? .*/\1/p' \
-        | head -n1 || true
+      if [ -z "$partuuid" ]; then
+        partuuid=$(blkid -s PARTUUID -o value "$src" 2>/dev/null || true)
+      fi
+      if [ -n "$partuuid" ]; then
+        efibootmgr -v 2>/dev/null \
+          | grep -iF "$partuuid" \
+          | grep -iF '\EFI\cachyos-eac\systemd-bootx64.efi' \
+          | sed -n 's/^Boot\([0-9A-F]\{4\}\)\*\? .*/\1/p' \
+          | head -n1 || true
+      else
+        efibootmgr -v 2>/dev/null \
+          | grep -iF '\EFI\cachyos-eac\systemd-bootx64.efi' \
+          | sed -n 's/^Boot\([0-9A-F]\{4\}\)\*\? .*/\1/p' \
+          | head -n1 || true
+      fi
     }
   '';
 
