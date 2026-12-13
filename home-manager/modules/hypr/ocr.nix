@@ -27,7 +27,67 @@ let
     printf '%s' "$text" | ${pkgs.wl-clipboard}/bin/wl-copy
     ${pkgs.dunst}/bin/dunstify -a "screen-ocr" "OCR" "Copied ''${#text} characters"
   '';
+
+  screenTranslate = pkgs.writeShellScriptBin "screen-translate" ''
+    set -uo pipefail
+
+    text=""
+    if [ "''${1:-}" = "--clip" ]; then
+      text=$(${pkgs.wl-clipboard}/bin/wl-paste --primary --no-newline 2>/dev/null) || text=""
+      if [ -z "$(printf '%s' "$text" | ${pkgs.coreutils}/bin/tr -d '[:space:]')" ]; then
+        text=$(${pkgs.wl-clipboard}/bin/wl-paste --no-newline 2>/dev/null) || text=""
+      fi
+    elif [ "$#" -gt 0 ]; then
+      text="$*"
+    else
+      # hyprshot exits non-zero even on success
+      text=$({ ${pkgs.hyprshot}/bin/hyprshot -m region -z -s --raw 2>/dev/null || true; } \
+        | ${tesseract}/bin/tesseract stdin stdout -l eng+por 2>/dev/null \
+        | ${pkgs.coreutils}/bin/tr -d '\f') || exit 0
+    fi
+
+    if [ -z "$(printf '%s' "$text" | ${pkgs.coreutils}/bin/tr -d '[:space:]')" ]; then
+      ${pkgs.dunst}/bin/dunstify -a "screen-translate" -u low -t 2500 "TRANSLATE" "No text found"
+      exit 0
+    fi
+
+    resp=$(${pkgs.curl}/bin/curl -fsSL --connect-timeout 10 --max-time 20 \
+      --data-urlencode "q=$text" \
+      "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt-BR&dt=t" 2>/dev/null) || {
+      ${pkgs.dunst}/bin/dunstify -a "screen-translate" -u normal -t 3000 "TRANSLATE" "Translation request failed"
+      exit 1
+    }
+
+    src_lang=$(printf '%s' "$resp" | ${pkgs.jq}/bin/jq -r '.[2] // "auto"' 2>/dev/null) || src_lang="auto"
+    translated=$(printf '%s' "$resp" | ${pkgs.jq}/bin/jq -r '[.[0][][0]] | join("")' 2>/dev/null) || translated=""
+
+    if [ -z "$translated" ]; then
+      ${pkgs.dunst}/bin/dunstify -a "screen-translate" -u normal -t 3000 "TRANSLATE" "Empty translation response"
+      exit 1
+    fi
+
+    ${pkgs.kitty}/bin/kitty --class screen-translate --title "Translate" -o window_padding_width=14 \
+      ${pkgs.bash}/bin/bash -c '
+        clear
+        cols=$(${pkgs.ncurses}/bin/tput cols)
+        [ "$cols" -lt 20 ] && cols=40
+        printf "\033[38;2;0;254;255mTRANSLATE\033[0m  \033[38;2;89;89;89m[%s -> pt-BR]\033[0m\n" "$1"
+        printf "\033[38;2;89;89;89m"
+        printf "%*s" "$cols" "" | ${pkgs.coreutils}/bin/tr " " "-"
+        printf "\033[0m\n\n"
+        printf "%s\n\n" "$2" | ${pkgs.coreutils}/bin/fold -s -w "$cols"
+        printf "\033[38;2;0;254;255m[c]\033[0m copy  \033[38;2;0;254;255m[any key]\033[0m close"
+        IFS= read -rsn1 key
+        if [ "$key" = "c" ] || [ "$key" = "C" ]; then
+          printf "%s" "$2" | ${pkgs.util-linux}/bin/setsid ${pkgs.wl-clipboard}/bin/wl-copy >/dev/null 2>&1
+          ${pkgs.dunst}/bin/dunstify -a "screen-translate" -t 2500 "TRANSLATE" "Copied to clipboard"
+        fi
+      ' _ "$src_lang" "$translated"
+  '';
 in
 {
-  home.packages = [ screenOcr ];
+  home.packages = [
+    screenOcr
+    screenTranslate
+  ];
 }

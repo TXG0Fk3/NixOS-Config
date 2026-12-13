@@ -150,6 +150,8 @@ hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("hyprpicker -a"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("edged"))
 hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("screen-ocr"))
 hl.bind(mainMod .. " + CONTROL + O", hl.dsp.exec_cmd("screen-qr"))
+hl.bind(mainMod .. " + ALT + O", hl.dsp.exec_cmd("screen-translate"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("screen-translate --clip"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + Y", hl.dsp.window.pin())
 hl.bind(mainMod .. " + O", hl.dsp.layout("togglesplit"))
@@ -205,7 +207,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "m+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "m-1" }))
 hl.bind(mainMod .. " + Z",          hl.dsp.focus({ workspace = "m-1" }))
-hl.bind(mainMod .. " + C",          hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + X",          hl.dsp.focus({ workspace = "m+1" }))
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
@@ -300,6 +302,16 @@ hl.window_rule({
     match = { class = "^clip-qr$" },
 
     size         = {460, 520},
+    float        = true,
+    center       = true,
+    border_color = rgba(colors.accent),
+})
+
+hl.window_rule({
+    name  = "screen-translate",
+    match = { class = "^screen-translate$" },
+
+    size         = {640, 420},
     float        = true,
     center       = true,
     border_color = rgba(colors.accent),
