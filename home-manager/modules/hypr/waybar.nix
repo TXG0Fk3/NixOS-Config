@@ -77,6 +77,7 @@ in
           "tray"
           "privacy"
           "custom/mic-privacy"
+          "custom/app-mute"
           "wireplumber"
           "battery"
         ]
@@ -227,6 +228,15 @@ in
           signal = 13;
           tooltip = true;
           on-click = "mic-osd";
+        };
+
+        "custom/app-mute" = {
+          exec = "app-mute-osd --status";
+          return-type = "json";
+          interval = 2;
+          signal = 15;
+          tooltip = true;
+          on-click = "app-mute-osd";
         };
 
         wireplumber = {
@@ -667,6 +677,22 @@ in
       }
 
       box:hover > #custom-mic-privacy {
+          background-color: ${c.fg};
+          color: ${c.bg};
+          border-color: ${c.fg};
+      }
+
+      #custom-app-mute {
+          background-color: ${c.bg};
+          font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", monospace;
+          font-size: 14px;
+          padding: 2px 8px;
+          margin-left: 6px;
+          border: 1px solid ${c.yellow};
+          color: ${c.yellow};
+      }
+
+      box:hover > #custom-app-mute {
           background-color: ${c.fg};
           color: ${c.bg};
           border-color: ${c.fg};

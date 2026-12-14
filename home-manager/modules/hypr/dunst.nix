@@ -39,6 +39,125 @@ let
     fi
   '';
 
+  appMuteOsd = pkgs.writeShellScriptBin "app-mute-osd" ''
+    set -uo pipefail
+    mode="''${1:-toggle}"
+
+    win_json=$(hyprctl activewindow -j 2>/dev/null) || exit 0
+    win_pid=$(printf '%s' "$win_json" | ${pkgs.jq}/bin/jq -r '.pid // 0')
+    win_class=$(printf '%s' "$win_json" | ${pkgs.jq}/bin/jq -r '.class // .initialClass // ""')
+    [ "$win_pid" -gt 0 ] 2>/dev/null || exit 0
+
+    label="''${win_class:-Window}"
+    escape_pango() {
+      local s="$1"
+      s=''${s//&/&amp;}
+      s=''${s//</&lt;}
+      s=''${s//>/&gt;}
+      printf '%s' "$s"
+    }
+    safe_label=$(escape_pango "$label")
+
+    get_cgroup() {
+      local cg
+      cg=$(${pkgs.coreutils}/bin/cat "/proc/$1/cgroup" 2>/dev/null | ${pkgs.coreutils}/bin/head -n1) || return 0
+      cg="''${cg##*/}"
+      case "$cg" in
+        ""|init.scope|app.slice|session.slice|user@*.service) ;;
+        *) printf '%s' "$cg" ;;
+      esac
+    }
+
+    is_ancestor() {
+      local cur="$1" target="$2" ppid
+      while [ "$cur" -gt 1 ] 2>/dev/null; do
+        [ "$cur" -eq "$target" ] && return 0
+        ppid=$(${pkgs.gawk}/bin/awk '/^PPid:/ {print $2}' "/proc/$cur/status" 2>/dev/null) || break
+        [ -n "$ppid" ] && [ "$ppid" -ne "$cur" ] || break
+        cur="$ppid"
+      done
+      return 1
+    }
+
+    is_related_pid() {
+      [ "$1" -eq "$2" ] 2>/dev/null && return 0
+      is_ancestor "$1" "$2" || is_ancestor "$2" "$1"
+    }
+
+    win_cg=$(get_cgroup "$win_pid")
+    streams=$(${pkgs.pipewire}/bin/pw-dump 2>/dev/null \
+      | ${pkgs.jq}/bin/jq -r '.[] | select(.type == "PipeWire:Interface:Node" and .info.props["media.class"] == "Stream/Output/Audio") | "\(.id)\t\(.info.props["application.process.id"] // 0)\t\(.info.props["application.name"] // "")\t\(.info.props["node.name"] // "")"' 2>/dev/null) || streams=""
+
+    ids=()
+    fallback_ids=()
+    lc_class=$(printf '%s' "$win_class" | ${pkgs.coreutils}/bin/tr '[:upper:]' '[:lower:]')
+
+    while IFS=$'\t' read -r id spid app_name node_name; do
+      [ -n "$id" ] || continue
+      matched=0
+      if [ "$spid" -gt 0 ] 2>/dev/null; then
+        if is_related_pid "$spid" "$win_pid"; then
+          matched=1
+        elif [ -n "$win_cg" ]; then
+          stream_cg=$(get_cgroup "$spid")
+          [ -n "$stream_cg" ] && [ "$stream_cg" = "$win_cg" ] && matched=1
+        fi
+      fi
+      if [ "$matched" -eq 1 ]; then
+        ids+=("$id")
+      elif [ "''${#lc_class}" -ge 3 ]; then
+        lc_app=$(printf '%s' "$app_name" | ${pkgs.coreutils}/bin/tr '[:upper:]' '[:lower:]')
+        lc_node=$(printf '%s' "$node_name" | ${pkgs.coreutils}/bin/tr '[:upper:]' '[:lower:]')
+        case "$lc_app $lc_node" in
+          *"$lc_class"*) fallback_ids+=("$id") ;;
+        esac
+      fi
+    done <<< "$streams"
+
+    if [ "''${#ids[@]}" -eq 0 ] && [ "''${#fallback_ids[@]}" -gt 0 ]; then
+      ids=("''${fallback_ids[@]}")
+    fi
+
+    if [ "''${#ids[@]}" -eq 0 ]; then
+      if [ "$mode" != "--status" ]; then
+        ${pkgs.dunst}/bin/dunstify -a "app-mute-osd" -r 2595 -u low -t 1500 "APP AUDIO" "No active audio ($safe_label)"
+      fi
+      exit 0
+    fi
+
+    target=0
+    for id in "''${ids[@]}"; do
+      out=$(${pkgs.wireplumber}/bin/wpctl get-volume "$id" 2>/dev/null || true)
+      if [[ "$out" != *"[MUTED]"* ]]; then
+        target=1
+        break
+      fi
+    done
+
+    if [ "$mode" = "--status" ]; then
+      if [ "$target" -eq 0 ]; then
+        ${pkgs.jq}/bin/jq -nc --arg app "$label" '{
+          text: "󰖁",
+          class: "muted",
+          tooltip: "\($app) audio muted\nClick to unmute (Ctrl+Alt+F)"
+        }'
+      fi
+      exit 0
+    fi
+
+    for id in "''${ids[@]}"; do
+      ${pkgs.wireplumber}/bin/wpctl set-mute "$id" "$target" 2>/dev/null || true
+    done
+
+    ${pkgs.procps}/bin/pkill -RTMIN+15 waybar 2>/dev/null || true
+
+    if [ "$target" -eq 1 ]; then
+      ${pkgs.dunst}/bin/dunstify -a "app-mute-osd" -r 2595 -u low -t 1500 "APP AUDIO" "$safe_label — MUTED"
+    else
+      ${pkgs.dunst}/bin/dunstify -a "app-mute-osd" -r 2595 -u normal -t 1500 "APP AUDIO" "$safe_label — LIVE"
+    fi
+  '';
+
   mediaOsd = pkgs.writeShellScriptBin "media-osd" ''
     case "''${1:-}" in
       play-pause|next|previous) ${pkgs.playerctl}/bin/playerctl "$1" 2>/dev/null || exit 0 ;;
@@ -159,6 +278,7 @@ in
   home.packages = [
     volumeOsd
     micOsd
+    appMuteOsd
     mediaOsd
     systemdFailedNotify
   ];

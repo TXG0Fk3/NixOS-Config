@@ -263,6 +263,7 @@ hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("volume-osd mute"), { locked = 
 hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("volume-osd up"),   { locked = true, repeating = true })
 hl.bind("CONTROL + ALT + M",     hl.dsp.exec_cmd("mic-osd"),         { locked = true })
 hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("mic-osd"),         { locked = true })
+hl.bind("CONTROL + ALT + F",     hl.dsp.exec_cmd("app-mute-osd"))
 
 
 
