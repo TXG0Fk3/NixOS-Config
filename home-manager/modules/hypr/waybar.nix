@@ -48,6 +48,8 @@ in
 {
   systemd.user.services.waybar.Unit.StartLimitIntervalSec = 0;
 
+  services.xembed-sni-proxy.enable = true;
+
   programs.waybar = {
     enable = true;
     systemd.enable = true;
