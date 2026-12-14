@@ -63,7 +63,7 @@ let
       mkdir -p "$state_dir"
       prev_pause=$(${pkgs.dunst}/bin/dunstctl get-pause-level 2>/dev/null || echo 0)
       start_phase focus ${toString focusDuration} "$prev_pause"
-      ${pkgs.dunst}/bin/dunstify -a "focus-mode" -r 2596 -u normal -t 3000 "FOCUS" "25:00 — DND enabled"
+      ${pkgs.dunst}/bin/dunstify -a "focus-mode" -r 2596 -u normal -t 3000 "FOCUS" "25:00 (DND enabled)"
     }
 
     case "''${1:-}" in
@@ -85,7 +85,7 @@ let
             ${pkgs.dunst}/bin/dunstify -a "focus-mode" -r 2596 -u normal -t 3000 "BREAK" "05:00"
           else
             start_phase focus ${toString focusDuration} "$prev_pause"
-            ${pkgs.dunst}/bin/dunstify -a "focus-mode" -r 2596 -u normal -t 3000 "FOCUS" "25:00 — DND enabled"
+            ${pkgs.dunst}/bin/dunstify -a "focus-mode" -r 2596 -u normal -t 3000 "FOCUS" "25:00 (DND enabled)"
           fi
         fi
         ;;
@@ -109,7 +109,7 @@ let
 
         if [ "$phase" = "focus" ]; then
           start_phase break ${toString breakDuration} "$prev_pause"
-          ${pkgs.dunst}/bin/dunstify -a "focus-mode" -r 2596 -u critical "FOCUS COMPLETE" "Break time — 05:00"
+          ${pkgs.dunst}/bin/dunstify -a "focus-mode" -r 2596 -u critical "FOCUS COMPLETE" "Break time: 05:00"
         else
           stop_session
           ${pkgs.dunst}/bin/dunstify -a "focus-mode" -r 2596 -u critical "BREAK OVER" "Ready for next focus block"

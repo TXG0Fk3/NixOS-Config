@@ -244,7 +244,7 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("media-osd previous"),   { locked = tr
 -- Notifications
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("dunstctl history-pop"))
 
--- Focus & utilities (F1–F4)
+-- Focus & utilities (F1-F4)
 hl.bind(mainMod .. " + F1",           hl.dsp.exec_cmd("focus-mode toggle"))
 hl.bind(mainMod .. " + SHIFT + F1",   hl.dsp.exec_cmd("focus-mode next"))
 hl.bind(mainMod .. " + CONTROL + F1", hl.dsp.exec_cmd("focus-mode long-break"))

@@ -152,9 +152,9 @@ let
     ${pkgs.procps}/bin/pkill -RTMIN+15 waybar 2>/dev/null || true
 
     if [ "$target" -eq 1 ]; then
-      ${pkgs.dunst}/bin/dunstify -a "app-mute-osd" -r 2595 -u low -t 1500 "APP AUDIO" "$safe_label — MUTED"
+      ${pkgs.dunst}/bin/dunstify -a "app-mute-osd" -r 2595 -u low -t 1500 "APP AUDIO" "$safe_label: MUTED"
     else
-      ${pkgs.dunst}/bin/dunstify -a "app-mute-osd" -r 2595 -u normal -t 1500 "APP AUDIO" "$safe_label — LIVE"
+      ${pkgs.dunst}/bin/dunstify -a "app-mute-osd" -r 2595 -u normal -t 1500 "APP AUDIO" "$safe_label: LIVE"
     fi
   '';
 

@@ -116,7 +116,7 @@ let
       done
       [ "$total" -gt 0 ] || total=1
 
-      ${pkgs.dunst}/bin/dunstify -a "clip-qr" -r 99123 -t 0 -h int:value:0 "QR ZIP" "Archiving $safe_label — 0%"
+      ${pkgs.dunst}/bin/dunstify -a "clip-qr" -r 99123 -t 0 -h int:value:0 "QR ZIP" "Archiving $safe_label: 0%"
 
       local count=0 last_pct=-1 pct=0
       {
@@ -132,7 +132,7 @@ let
             [ "$pct" -gt 100 ] && pct=100
             if [ $((pct - last_pct)) -ge 2 ] || [ "$pct" -eq 100 ]; then
               last_pct="$pct"
-              ${pkgs.dunst}/bin/dunstify -a "clip-qr" -r 99123 -t 0 -h int:value:"$pct" "QR ZIP" "Archiving $safe_label — ''${pct}%"
+              ${pkgs.dunst}/bin/dunstify -a "clip-qr" -r 99123 -t 0 -h int:value:"$pct" "QR ZIP" "Archiving $safe_label: ''${pct}%"
             fi
             ;;
         esac
@@ -243,7 +243,7 @@ let
         shift 2
         : > "$resp_file"
         : > "$err_file"
-        ${pkgs.dunst}/bin/dunstify -a "clip-qr" -r 99123 -t 0 -h int:value:0 "QR UPLOAD ($host_label)" "Uploading $safe_fname ($human_size) — 0%"
+        ${pkgs.dunst}/bin/dunstify -a "clip-qr" -r 99123 -t 0 -h int:value:0 "QR UPLOAD ($host_label)" "Uploading $safe_fname ($human_size): 0%"
 
         local last_pct=-1
         {
@@ -257,7 +257,7 @@ let
             pct="''${BASH_REMATCH[1]}"
             if [ "$pct" != "$last_pct" ]; then
               last_pct="$pct"
-              ${pkgs.dunst}/bin/dunstify -a "clip-qr" -r 99123 -t 0 -h int:value:"$pct" "QR UPLOAD ($host_label)" "Uploading $safe_fname ($human_size) — ''${pct}%"
+              ${pkgs.dunst}/bin/dunstify -a "clip-qr" -r 99123 -t 0 -h int:value:"$pct" "QR UPLOAD ($host_label)" "Uploading $safe_fname ($human_size): ''${pct}%"
             fi
           elif [ -n "''${chunk//[$' \t\n']/}" ]; then
             printf '%s\n' "$chunk" >> "$err_file"
