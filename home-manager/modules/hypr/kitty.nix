@@ -2,6 +2,15 @@
 
 let
   c = colors;
+
+  scrollbackPager = pkgs.writeShellScript "kitty-scrollback-hx" ''
+    tmp=$(${pkgs.coreutils}/bin/mktemp --suffix=.log)
+    trap '${pkgs.coreutils}/bin/rm -f "$tmp"' EXIT
+    ${pkgs.gnused}/bin/sed -E 's/\x1b\[[0-9;?]*[ -/]*[@-~]//g; s/\x1b\][^\x07\x1b]*(\x07|\x1b\\)//g' > "$tmp"
+    lines=$(${pkgs.coreutils}/bin/wc -l < "$tmp")
+    [ "$lines" -gt 0 ] || lines=1
+    ${pkgs.helix}/bin/hx "$tmp:$lines" </dev/tty >/dev/tty 2>&1
+  '';
 in
 {
   home.packages = [ pkgs.xdg-terminal-exec ];
@@ -32,6 +41,7 @@ in
       window_padding_width = 4;
 
       confirm_os_window_close = 0;
+      scrollback_pager = "${scrollbackPager}";
 
       # Colors
       background = c.bg;
