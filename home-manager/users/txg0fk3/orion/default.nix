@@ -90,6 +90,7 @@
 
       # Remote Access
       remmina
+      rustdesk-flutter
       scrcpy
 
       # Games
