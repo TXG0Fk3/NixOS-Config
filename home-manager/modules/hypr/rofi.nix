@@ -371,7 +371,7 @@ let
     fi
 
     ${pkgs.zoxide}/bin/zoxide add "$target"
-    ${pkgs.uwsm}/bin/uwsm app -- ${pkgs.nautilus}/bin/nautilus "$target" >/dev/null 2>&1 &
+    ${pkgs.uwsm}/bin/uwsm app -- nautilus "$target" >/dev/null 2>&1 &
   '';
 in
 {
