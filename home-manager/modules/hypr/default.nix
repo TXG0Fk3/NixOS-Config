@@ -34,6 +34,7 @@ in
     ./kitty.nix
     ./ocr.nix
     ./qr.nix
+    ./shrink.nix
     ./satty.nix
     ./focus.nix
     ./zen.nix
