@@ -62,6 +62,7 @@
       # Network & Streaming & Sharing
       equibop
       fluxer-bin
+      zapfast
       localsend
       proton-vpn
       cloudflared
