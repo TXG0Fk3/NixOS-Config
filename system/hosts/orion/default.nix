@@ -8,6 +8,7 @@
 
 {
   imports = [
+    ./audio.nix
     ./hardware.nix
     ./mounts.nix
     ./overlays.nix
@@ -131,17 +132,6 @@
       enable = true;
       powerOnBoot = true;
       settings.General.Experimental = true;
-    };
-  };
-
-  # Sound
-  security.rtkit.enable = true;
-  services.pipewire = {
-    enable = true;
-    pulse.enable = true;
-    alsa = {
-      enable = true;
-      support32Bit = true;
     };
   };
 
