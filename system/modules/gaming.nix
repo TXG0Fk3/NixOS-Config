@@ -75,7 +75,6 @@ let
     "gpu_mem_clock"
     "gpu_power"
     "gpu_fan"
-    "throttling_status"
 
     # CPU
     "cpu_stats"
