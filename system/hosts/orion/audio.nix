@@ -11,7 +11,7 @@
       support32Bit = true;
     };
 
-    # Virtual microphone: WebRTC echo cancel -> DeepFilterNet -> RNNoise VAD -> voice-band gate
+    # Virtual microphone: WebRTC echo cancel -> DeepFilterNet -> RNNoise VAD -> voice-band gate -> RMS compressor
     extraConfig.pipewire."99-input-denoising" = {
       "context.modules" = [
         {
@@ -53,7 +53,6 @@
           args = {
             "node.description" = "Clean Microphone";
             "media.name" = "Clean Microphone";
-            "node.latency" = "480/48000";
             "filter.graph" = {
               nodes = [
                 {
@@ -92,6 +91,21 @@
                     "Range (dB)" = -90.0;
                   };
                 }
+                {
+                  type = "ladspa";
+                  name = "compressor";
+                  plugin = "${pkgs.ladspaPlugins}/lib/ladspa/sc4m_1916.so";
+                  label = "sc4m";
+                  control = {
+                    "RMS/peak" = 0.0;
+                    "Attack time (ms)" = 10.0;
+                    "Release time (ms)" = 150.0;
+                    "Threshold level (dB)" = -20.0;
+                    "Ratio (1:n)" = 3.5;
+                    "Knee radius (dB)" = 5.0;
+                    "Makeup gain (dB)" = 6.0;
+                  };
+                }
               ];
               links = [
                 {
@@ -101,6 +115,10 @@
                 {
                   output = "rnnoise_vad:Output";
                   input = "gate:Input";
+                }
+                {
+                  output = "gate:Output";
+                  input = "compressor:Input";
                 }
               ];
             };
