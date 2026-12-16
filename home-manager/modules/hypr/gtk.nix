@@ -652,6 +652,18 @@ let
   ];
 in
 {
-  gtk.gtk3.extraCss = common + gtk3Only;
-  gtk.gtk4.extraCss = common + gtk4Only + nautilus;
+  gtk = {
+    gtk3 = {
+      extraCss = common + gtk3Only;
+      extraConfig.gtk-decoration-layout = ":";
+    };
+    gtk4 = {
+      extraCss = common + gtk4Only + nautilus;
+      extraConfig.gtk-decoration-layout = ":";
+    };
+  };
+
+  dconf.settings."org/gnome/desktop/wm/preferences" = {
+    button-layout = ":";
+  };
 }
