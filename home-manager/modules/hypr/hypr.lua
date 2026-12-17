@@ -251,7 +251,7 @@ hl.bind(mainMod .. " + SHIFT + F1",   hl.dsp.exec_cmd("focus-mode next"))
 hl.bind(mainMod .. " + CONTROL + F1", hl.dsp.exec_cmd("focus-mode long-break"))
 hl.bind(mainMod .. " + F2",           hl.dsp.exec_cmd("sh -c 'dunstctl set-paused toggle && pkill -RTMIN+8 waybar'"))
 hl.bind(mainMod .. " + F3",           hl.dsp.exec_cmd("hyprsunset-toggle"))
-hl.bind(mainMod .. " + F4",           hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
+hl.bind(mainMod .. " + F4",           hl.dsp.exec_cmd("zen-mode waybar"))
 hl.bind(mainMod .. " + SHIFT + F4",   hl.dsp.exec_cmd("zen-mode toggle"))
 
 -- Volume OSD

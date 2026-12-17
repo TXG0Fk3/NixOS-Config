@@ -63,6 +63,24 @@ let
       "$dunstify" -a "zen-mode" -r 2597 -u low -t 2000 "ZEN / GAMING" "Disabled"
     }
 
+    toggle_waybar() {
+      if [ -f "$state_file" ]; then
+        if is_active waybar.service; then
+          "$systemctl" --user stop waybar.service 2>/dev/null || true
+        else
+          "$systemctl" --user reset-failed waybar.service 2>/dev/null || true
+          "$systemctl" --user start waybar.service 2>/dev/null || true
+        fi
+      else
+        if is_active waybar.service; then
+          ${pkgs.procps}/bin/pkill -SIGUSR1 waybar 2>/dev/null || true
+        else
+          "$systemctl" --user reset-failed waybar.service 2>/dev/null || true
+          "$systemctl" --user start waybar.service 2>/dev/null || true
+        fi
+      fi
+    }
+
     case "''${1:-toggle}" in
       toggle)
         if [ -f "$state_file" ]; then
@@ -88,6 +106,9 @@ let
         else
           echo "off"
         fi
+        ;;
+      waybar)
+        toggle_waybar
         ;;
     esac
   '';
