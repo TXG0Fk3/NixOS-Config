@@ -100,7 +100,6 @@ let
     "vulkan_driver"
     "wine"
     "winesync"
-    "gamemode"
     "present_mode"
     "resolution"
   ];
