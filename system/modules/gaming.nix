@@ -20,6 +20,60 @@ let
     ${pkgs.procps}/bin/pkill -RTMIN+14 waybar 2>/dev/null || true
   '';
 
+  # Convenient Gamescope wrapper for Steam launch options (e.g. `gs %command%`, `gs fsr 60 %command%`)
+  gamescopeWrapper = pkgs.writeShellScriptBin "gs" ''
+    set -euo pipefail
+
+    if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
+      cat <<'EOF'
+    Usage: gs [fsr] [vrr] [FPS] [--] <command...>
+      gs %command%           1080p fullscreen + cursor grab
+      gs fsr %command%       900p -> 1080p FSR1 upscale
+      gs 60 %command%        1080p + 60 FPS cap + VRR
+      gs fsr 60 %command%    Combine presets
+    EOF
+      exit 0
+    fi
+
+    args=(-W 1920 -H 1080 -f --force-grab-cursor)
+    use_vrr=0
+
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        fsr)
+          args+=(-w 1600 -h 900 -F fsr)
+          shift
+          ;;
+        vrr)
+          use_vrr=1
+          shift
+          ;;
+        [0-9]*)
+          if [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -gt 0 ]; then
+            args+=(-r "$1")
+            use_vrr=1
+            shift
+          else
+            break
+          fi
+          ;;
+        --)
+          shift
+          break
+          ;;
+        *)
+          break
+          ;;
+      esac
+    done
+
+    [ "$use_vrr" -eq 1 ] && args+=(--adaptive-sync)
+    [ "$#" -gt 0 ] || { echo "gs: missing command" >&2; exit 1; }
+
+    gamescope_bin=$(command -v gamescope 2>/dev/null || echo "${pkgs.gamescope}/bin/gamescope")
+    exec "$gamescope_bin" "''${args[@]}" -- "$@"
+  '';
+
   # Work around upstream gamemode bug where IOPRIO_DONT_SET ("off") falls through to CLAMP(0, 7, value)
   gamemodePatched = pkgs.gamemode.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
@@ -115,6 +169,7 @@ in
       };
     };
     extraPackages = with pkgs; [
+      gamescopeWrapper
       lsfg-vk
       mangohud
     ];
@@ -228,6 +283,7 @@ in
         MANGOHUD = "1";
       };
     })
+    gamescopeWrapper
     lsfg-vk
     lsfg-vk-ui
     mangohud
