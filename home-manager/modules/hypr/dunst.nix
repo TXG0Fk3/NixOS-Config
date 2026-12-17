@@ -7,6 +7,7 @@
 
 let
   c = colors;
+  hyprLib = import ./lib.nix { inherit pkgs; };
 
   volumeOsd = pkgs.writeShellScriptBin "volume-osd" ''
     case "$1" in
@@ -49,13 +50,7 @@ let
     [ "$win_pid" -gt 0 ] 2>/dev/null || exit 0
 
     label="''${win_class:-Window}"
-    escape_pango() {
-      local s="$1"
-      s=''${s//&/&amp;}
-      s=''${s//</&lt;}
-      s=''${s//>/&gt;}
-      printf '%s' "$s"
-    }
+    ${hyprLib.escapePango}
     safe_label=$(escape_pango "$label")
 
     get_cgroup() {
@@ -174,12 +169,12 @@ let
     artist=$(${pkgs.playerctl}/bin/playerctl metadata artist 2>/dev/null || true)
     art_url=$(${pkgs.playerctl}/bin/playerctl metadata mpris:artUrl 2>/dev/null || true)
 
+    ${hyprLib.urlDecode}
+
     icon_args=()
     case "$art_url" in
       file://*)
-        local_art="''${art_url#file://}"
-        local_art=''${local_art//\\/\\\\}
-        printf -v local_art '%b' "''${local_art//%/\\x}"
+        local_art=$(urldecode "''${art_url#file://}")
         [ -s "$local_art" ] && icon_args=(-i "$local_art")
         ;;
       http://*|https://*)
@@ -203,13 +198,7 @@ let
         ;;
     esac
 
-    escape_pango() {
-      local s="$1"
-      s=''${s//&/&amp;}
-      s=''${s//</&lt;}
-      s=''${s//>/&gt;}
-      printf '%s' "$s"
-    }
+    ${hyprLib.escapePango}
 
     title=$(escape_pango "''${title:-Unknown}")
     artist=$(escape_pango "$artist")

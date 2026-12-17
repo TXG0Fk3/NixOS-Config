@@ -31,6 +31,9 @@ let
       util-linux
     ];
     text = ''
+      check_exclusive=0
+      [ "''${1:-}" = "--check-exclusive" ] && check_exclusive=1
+
       if [ "$(id -u)" -ne 0 ]; then
         logger -t ly-autologin "arm: abort euid=$(id -u) != 0"
         exit 0
@@ -44,6 +47,18 @@ let
       if [[ ! "$uid" =~ ^[0-9]+$ ]] || [ "$uid" -lt 1000 ]; then
         logger -t ly-autologin "arm: abort invalid uid=$uid"
         exit 0
+      fi
+
+      if [ "$check_exclusive" -eq 1 ]; then
+        while read -r sid sess_uid _rest; do
+          [ -n "$sid" ] && [ -n "$sess_uid" ] || continue
+          sess_class=$(loginctl show-session "$sid" -p Class --value 2>/dev/null || true)
+          if [ "$sess_class" = "user" ] && [ "$sess_uid" != "$uid" ]; then
+            logger -t ly-autologin "reboot: refused due to other active user session sid=$sid sess_uid=$sess_uid"
+            echo "Error: another user session is active; refusing unprivileged reboot." >&2
+            exit 2
+          fi
+        done < <(loginctl list-sessions --no-legend 2>/dev/null || true)
       fi
 
       user=$(getent passwd "$uid" | cut -d: -f1 || true)
@@ -161,19 +176,11 @@ let
       fi
 
       if [ -n "''${PKEXEC_UID:-}" ]; then
-        uid="''${PKEXEC_UID}"
-        while read -r sid sess_uid _rest; do
-          [ -n "$sid" ] && [ -n "$sess_uid" ] || continue
-          sess_class=$(loginctl show-session "$sid" -p Class --value 2>/dev/null || true)
-          if [ "$sess_class" = "user" ] && [ "$sess_uid" != "$uid" ]; then
-            logger -t ly-autologin "ly-reboot: refused due to other active user session sid=$sid sess_uid=$sess_uid"
-            echo "Error: another user session is active; refusing unprivileged reboot." >&2
-            exit 1
-          fi
-        done < <(loginctl list-sessions --no-legend 2>/dev/null || true)
-
-        if ! "${lyArmRebootAutologin}/bin/ly-arm-reboot-autologin"; then
-          rc=$?
+        rc=0
+        "${lyArmRebootAutologin}/bin/ly-arm-reboot-autologin" --check-exclusive || rc=$?
+        if [ "$rc" -eq 2 ]; then
+          exit 1
+        elif [ "$rc" -ne 0 ]; then
           logger -t ly-autologin "ly-reboot: ly-arm-reboot-autologin failed rc=$rc"
         fi
       else

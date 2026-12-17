@@ -5,9 +5,11 @@
 }:
 
 let
+  hyprLib = import ./lib.nix { inherit pkgs; };
   wallpaperPath = "${config.xdg.configHome}/background";
 
   wallpaperPicker = pkgs.writeShellScriptBin "wallpaper-picker" ''
+    ${hyprLib.urlDecode}
     gdbus="${pkgs.glib.bin}/bin/gdbus"
     sed="${pkgs.gnused}/bin/sed"
     token="wp_$$_$(${pkgs.coreutils}/bin/date +%s)"
@@ -33,8 +35,7 @@ let
           if [[ "$line" == *"(uint32 0,"* ]]; then
             uri=$(printf '%s\n' "$line" | "$sed" -n "s/.*['\"]\(file:\/\/[^'\"]*\)['\"].*/\1/p")
             if [ -n "$uri" ]; then
-              path="''${uri#file://}"
-              path=$(printf '%b' "''${path//%/\\x}")
+              path=$(urldecode "''${uri#file://}")
               if [ -f "$path" ]; then
                 ${pkgs.coreutils}/bin/cp "$path" "$wppdest" && hyprctl hyprpaper wallpaper ",$wppdest"
               fi

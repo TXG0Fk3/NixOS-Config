@@ -25,6 +25,17 @@ let
         return "rgba(" .. hex .. (alpha or "ff") .. ")"
     end
   '';
+
+  hyprsunsetToggle = pkgs.writeShellScriptBin "hyprsunset-toggle" ''
+    if ${pkgs.procps}/bin/pkill -x hyprsunset; then
+      while ${pkgs.procps}/bin/pgrep -x hyprsunset >/dev/null; do
+        ${pkgs.coreutils}/bin/sleep 0.01
+      done
+    else
+      ${pkgs.hyprsunset}/bin/hyprsunset -t 3750 </dev/null >/dev/null 2>&1 &
+    fi
+    ${pkgs.procps}/bin/pkill -RTMIN+9 waybar 2>/dev/null || true
+  '';
 in
 {
   imports = [
@@ -81,6 +92,7 @@ in
       hyprpicker
       hyprshot
       hyprsunset
+      hyprsunsetToggle
 
       wiremix
       wifitui

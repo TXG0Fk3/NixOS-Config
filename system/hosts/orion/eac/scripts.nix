@@ -101,17 +101,9 @@ let
       bootctl set-timeout-oneshot 1 || true
       ${pkgs.lib.optionalString (armAutologinBin != null) ''
         if [ -n "''${PKEXEC_UID:-}" ]; then
-          uid="''${PKEXEC_UID}"
-          while read -r sid sess_uid _rest; do
-            [ -n "$sid" ] && [ -n "$sess_uid" ] || continue
-            sess_class=$(loginctl show-session "$sid" -p Class --value 2>/dev/null || true)
-            if [ "$sess_class" = "user" ] && [ "$sess_uid" != "$uid" ]; then
-              echo "Error: another user session is active; refusing unprivileged reboot." >&2
-              exit 1
-            fi
-          done < <(loginctl list-sessions --no-legend 2>/dev/null || true)
-
-          "${armAutologinBin}" || true
+          rc=0
+          "${armAutologinBin}" --check-exclusive || rc=$?
+          [ "$rc" -eq 2 ] && exit 1
         fi
       ''}
 

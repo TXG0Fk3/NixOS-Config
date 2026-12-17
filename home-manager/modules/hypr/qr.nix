@@ -4,6 +4,8 @@
 }:
 
 let
+  hyprLib = import ./lib.nix { inherit pkgs; };
+
   screenQr = pkgs.writeShellScriptBin "screen-qr" ''
     tmp=$(${pkgs.coreutils}/bin/mktemp --suffix=.png)
     tmp_inv=$(${pkgs.coreutils}/bin/mktemp --suffix=.png)
@@ -27,62 +29,34 @@ let
 
     printf '%s' "$data" | ${pkgs.wl-clipboard}/bin/wl-copy
 
+    ${hyprLib.escapePango}
+
     preview="''${data//$'\n'/ }"
     if [ "''${#preview}" -gt 80 ]; then
       preview="''${preview:0:77}..."
     fi
-    preview="''${preview//&/&amp;}"
-    preview="''${preview//</&lt;}"
-    preview="''${preview//>/&gt;}"
+    preview=$(escape_pango "$preview")
     ${pkgs.dunst}/bin/dunstify -a "screen-qr" -t 3000 "QR COPIED" "$preview"
   '';
 
   clipQr = pkgs.writeShellScriptBin "clip-qr" ''
     set -u
-    pid_file="''${XDG_RUNTIME_DIR:-/tmp}/clip-qr.pid"
-
-    if [ "''${CLIP_QR_ISOLATED:-}" != "1" ]; then
-      if [ -f "$pid_file" ]; then
-        old_pid=$(${pkgs.coreutils}/bin/cat "$pid_file" 2>/dev/null || true)
-        if [ -n "$old_pid" ] && kill -0 "$old_pid" 2>/dev/null; then
-          kill -TERM -- "-$old_pid" 2>/dev/null || kill -TERM "$old_pid" 2>/dev/null || true
-          ${pkgs.coreutils}/bin/rm -f "$pid_file"
-          ${pkgs.dunst}/bin/dunstify -C 99123 2>/dev/null || true
-          ${pkgs.dunst}/bin/dunstify -a "clip-qr" -u low -t 2000 "QR" "Cancelled"
-          exit 0
-        fi
-        ${pkgs.coreutils}/bin/rm -f "$pid_file"
-      fi
-      exec ${pkgs.coreutils}/bin/env CLIP_QR_ISOLATED=1 ${pkgs.util-linux}/bin/setsid -w "$0" "$@"
-    fi
+    ${hyprLib.singleInstance {
+      name = "clip-qr";
+      envVar = "CLIP_QR_ISOLATED";
+      notifId = 99123;
+      title = "QR";
+    }}
 
     max_bytes=$((4000 * 1000 * 1000))
-    tmp_dir=$(${pkgs.coreutils}/bin/mktemp -d)
-    printf '%s\n' "$$" > "$pid_file"
-    cleanup() {
-      ${pkgs.coreutils}/bin/rm -f "$pid_file"
-      ${pkgs.dunst}/bin/dunstify -C 99123 2>/dev/null || true
-      ${pkgs.coreutils}/bin/rm -rf "$tmp_dir"
-    }
-    trap cleanup EXIT
-    trap 'exit 143' INT TERM
 
-    escape_pango() {
-      local s="$1"
-      s="''${s//&/&amp;}"
-      s="''${s//</&lt;}"
-      s="''${s//>/&gt;}"
-      printf '%s' "$s"
-    }
+    ${hyprLib.escapePango}
 
     upload_file=""
     data=""
     is_upload=0
 
-    urldecode() {
-      local s="''${1//\\/\\\\}"
-      printf '%b' "''${s//%/\\x}"
-    }
+    ${hyprLib.urlDecode}
 
     zip_items() {
       local out_name="$1"
