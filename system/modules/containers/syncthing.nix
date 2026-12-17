@@ -32,7 +32,7 @@ in
     systemd.services."podman-syncthing".unitConfig.RequiresMountsFor = [ cfg.cloudPath ];
 
     virtualisation.oci-containers.containers.syncthing = {
-      image = "docker.io/syncthing/syncthing:2.1.7";
+      image = "docker.io/syncthing/syncthing:2.2.0";
       user = "${toString config.users.users.${cfg.user}.uid}:${toString config.users.groups.users.gid}";
       environment = {
         TZ = "America/Maceio";
