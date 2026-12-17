@@ -110,21 +110,42 @@ in
               com.feralinteractive.GameMode \
               /com/feralinteractive/GameMode \
               com.feralinteractive.GameMode \
-              ClientCount 2>/dev/null) || exit 0
+              ClientCount 2>/dev/null) || out=""
             count=''${out##* }
-            [ "''${count:-0}" -gt 0 ] 2>/dev/null || exit 0
+            [ -n "''${count:-}" ] || count=0
 
-            sched=$(/run/current-system/sw/bin/scxctl get 2>/dev/null || true)
-            gov=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || true)
+            gamescope_active=0
+            ${pkgs.procps}/bin/pgrep -u "$UID" -f '/(\.gamescope-wrapped|gamescope)([[:space:]]|$)' >/dev/null 2>&1 && gamescope_active=1
 
-            tooltip="GameMode: Active ($count)"
-            [ -n "$sched" ] && tooltip="$tooltip"$'\n'"Scheduler: $sched"
-            [ -n "$gov" ] && tooltip="$tooltip"$'\n'"Governor: $gov"
+            if [ "$count" -le 0 ] 2>/dev/null && [ "$gamescope_active" -eq 0 ]; then
+              exit 0
+            fi
 
-            ${pkgs.jq}/bin/jq -nc --arg tooltip "$tooltip" '{
-              text: "GAME",
-              tooltip: $tooltip
-            }'
+            cls=""
+            if [ "$gamescope_active" -eq 1 ]; then
+              text="GAMESCOPE"
+              tooltip="Gamescope: Active"
+              if [ "$count" -gt 0 ] 2>/dev/null; then
+                tooltip="$tooltip"$'\n'"GameMode: Active ($count)"
+              else
+                cls="gamescope-only"
+              fi
+            else
+              text="GAME"
+              tooltip="GameMode: Active ($count)"
+            fi
+
+            if [ "$count" -gt 0 ] 2>/dev/null; then
+              sched=$(/run/current-system/sw/bin/scxctl get 2>/dev/null || true)
+              gov=""
+              [ -r /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ] && gov=$(</sys/devices/system/cpu/cpu0/cpufreq/scaling_governor)
+              [ -n "$sched" ] && tooltip="$tooltip"$'\n'"Scheduler: $sched"
+              [ -n "$gov" ] && tooltip="$tooltip"$'\n'"Governor: $gov"
+            fi
+
+            ${pkgs.jq}/bin/jq -nc --arg text "$text" --arg tooltip "$tooltip" --arg class "$cls" '
+              { text: $text, tooltip: $tooltip } + (if $class != "" then { class: $class } else {} end)
+            '
           '';
           return-type = "json";
           interval = 5;
@@ -342,33 +363,31 @@ in
 
       "custom/fps" = {
         exec = pkgs.writeShellScript "waybar-fps" ''
-          uid=$(id -u)
+          dir="${config.xdg.cacheHome}/mangohud"
+          [ -d "$dir" ] || exit 0
           now=$(date +%s)
           latest_fps=""
           latest_mtime=0
 
-          for dir in "/run/user/$uid/mangohud" "${config.xdg.cacheHome}/mangohud"; do
-            mkdir -p "$dir"
-            for f in "$dir"/*.csv; do
-              [ -f "$f" ] || continue
-              case "$f" in *_summary.csv) rm -f "$f"; continue ;; esac
-              mtime=$(stat -c %Y "$f" 2>/dev/null || echo 0)
-              age=$(( now - mtime ))
-              if [ "$age" -gt 5 ]; then
-                [ "$age" -gt 60 ] && rm -f "$f"
-                continue
-              fi
-              if [ "$mtime" -ge "$latest_mtime" ]; then
-                line=$(tail -n 1 "$f" 2>/dev/null)
-                fps=''${line%%,*}
-                case "$fps" in
-                  [0-9]*)
-                    latest_mtime=$mtime
-                    latest_fps=''${fps%%.*}
-                    ;;
-                esac
-              fi
-            done
+          for f in "$dir"/*.csv; do
+            [ -f "$f" ] || continue
+            case "$f" in *_summary.csv) rm -f "$f"; continue ;; esac
+            mtime=$(stat -c %Y "$f" 2>/dev/null || echo 0)
+            age=$(( now - mtime ))
+            if [ "$age" -gt 5 ]; then
+              [ "$age" -gt 60 ] && rm -f "$f"
+              continue
+            fi
+            if [ "$mtime" -ge "$latest_mtime" ]; then
+              line=$(tail -n 1 "$f" 2>/dev/null)
+              fps=''${line%%,*}
+              case "$fps" in
+                [0-9]*)
+                  latest_mtime=$mtime
+                  latest_fps=''${fps%%.*}
+                  ;;
+              esac
+            fi
           done
 
           if [ -n "$latest_fps" ]; then
@@ -381,8 +400,7 @@ in
 
       "custom/cpu" = {
         exec = pkgs.writeShellScript "waybar-cpu" ''
-          uid=$(id -u)
-          prev_file="/run/user/$uid/waybar-cpu-prev"
+          prev_file="/run/user/$UID/waybar-cpu-prev"
           read -r _ u n s i w q sq _ < /proc/stat
           total=$(( u + n + s + i + w + q + sq ))
           idle=$(( i + w ))
@@ -403,9 +421,10 @@ in
 
           temp=""
           for h in /sys/class/hwmon/hwmon*; do
-            name=$(cat "$h/name" 2>/dev/null)
+            [ -r "$h/name" ] || continue
+            name=$(<"$h/name")
             if [ "$name" = "k10temp" ] || [ "$name" = "coretemp" ]; then
-              t=$(cat "$h/temp1_input" 2>/dev/null)
+              [ -r "$h/temp1_input" ] && t=$(<"$h/temp1_input") || t=""
               [ -n "$t" ] && temp=" $(( t / 1000 ))°C"
               break
             fi
@@ -420,10 +439,14 @@ in
 
       "custom/gpu" = {
         exec = pkgs.writeShellScript "waybar-gpu" ''
-          usage=$(cat /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null | head -n 1)
-          [ -n "$usage" ] || usage=0
-          temp=$(cat /sys/class/drm/card*/device/hwmon/hwmon*/temp1_input 2>/dev/null | head -n 1)
-          [ -n "$temp" ] && temp=" $(( temp / 1000 ))°C" || temp=""
+          usage=0
+          for f in /sys/class/drm/card*/device/gpu_busy_percent; do
+            [ -r "$f" ] && { usage=$(<"$f"); break; }
+          done
+          temp=""
+          for f in /sys/class/drm/card*/device/hwmon/hwmon*/temp1_input; do
+            [ -r "$f" ] && { t=$(<"$f"); [ -n "$t" ] && temp=" $(( t / 1000 ))°C"; break; }
+          done
           echo "GPU $usage%$temp"
         '';
         interval = 2;
@@ -434,9 +457,9 @@ in
       "custom/vram" = {
         exec = pkgs.writeShellScript "waybar-vram" ''
           for d in /sys/class/drm/card*/device; do
-            [ -r "$d/mem_info_vram_used" ] || continue
-            used=$(cat "$d/mem_info_vram_used")
-            total=$(cat "$d/mem_info_vram_total")
+            [ -r "$d/mem_info_vram_used" ] && [ -r "$d/mem_info_vram_total" ] || continue
+            used=$(<"$d/mem_info_vram_used")
+            total=$(<"$d/mem_info_vram_total")
             echo "VRAM $(( used / 1048576 ))/$(( total / 1048576 )) MB"
             exit 0
           done
@@ -621,6 +644,11 @@ in
           margin-right: 6px;
       }
 
+      #custom-gamemode.gamescope-only {
+          color: ${c.dim};
+          border-color: ${c.dim};
+      }
+
       #window {
           background-color: ${c.bg};
           color: ${c.fg};
@@ -759,7 +787,7 @@ in
           border-color: ${c.red};
       }
 
-      #custom-syncthing:hover {
+      box:hover > #custom-syncthing {
           background-color: ${c.red};
           color: ${c.bg};
       }
@@ -862,7 +890,6 @@ in
       /* Waybar 0.16 puts hover on the wrapper, not the named label: https://github.com/Alexays/Waybar/issues/5459 */
       box:hover > #custom-nixos,
       box:hover > #custom-focus,
-      box:hover > #custom-fps,
       box:hover > #custom-cpu,
       box:hover > #custom-gpu,
       box:hover > #custom-vram,
