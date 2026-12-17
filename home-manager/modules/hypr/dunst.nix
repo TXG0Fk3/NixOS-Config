@@ -81,7 +81,13 @@ let
 
     win_cg=$(get_cgroup "$win_pid")
     streams=$(${pkgs.pipewire}/bin/pw-dump 2>/dev/null \
-      | ${pkgs.jq}/bin/jq -r '.[] | select(.type == "PipeWire:Interface:Node" and .info.props["media.class"] == "Stream/Output/Audio") | "\(.id)\t\(.info.props["application.process.id"] // 0)\t\(.info.props["application.name"] // "")\t\(.info.props["node.name"] // "")"' 2>/dev/null) || streams=""
+      | ${pkgs.jq}/bin/jq -r '
+        (map(select(.type == "PipeWire:Interface:Client") | {key: (.id | tostring), value: .info.props}) | from_entries) as $clients
+        | .[]
+        | select(.type == "PipeWire:Interface:Node" and .info.props["media.class"] == "Stream/Output/Audio")
+        | ($clients[(.info.props["client.id"] // "" | tostring)] // {}) as $client
+        | "\(.id)\t\(.info.props["application.process.id"] // $client["application.process.id"] // 0)\t\(.info.props["application.name"] // $client["application.name"] // "")\t\(.info.props["node.name"] // "")"
+      ' 2>/dev/null) || streams=""
 
     ids=()
     fallback_ids=()
