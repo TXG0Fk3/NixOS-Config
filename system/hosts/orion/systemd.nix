@@ -16,9 +16,9 @@
     script = ''
       shopt -s nullglob nocaseglob
       root=/sys/fs/cgroup
-      # Reserve 256 MiB of VRAM protection for Hyprland's compositor buffers
+      # Reserve 96 MiB of VRAM protection for Hyprland's compositor buffers
       # so games filling 8 GiB VRAM do not evict Wayland scanout buffers.
-      hypr_reserve=268435456
+      hypr_reserve=100663296
 
       apply() {
         local cap vram_dev hypr_low wm scope p
