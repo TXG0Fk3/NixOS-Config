@@ -61,8 +61,8 @@
       "vm.watermark_scale_factor" = 125;
 
       # Storage writeback
-      "vm.dirty_background_bytes" = 67108864;
-      "vm.dirty_bytes" = 268435456;
+      "vm.dirty_background_bytes" = 33554432;
+      "vm.dirty_bytes" = 134217728;
 
       # Network
       "net.core.default_qdisc" = "fq";
@@ -86,7 +86,7 @@
   # Swap
   zramSwap = {
     enable = true;
-    memoryPercent = 25;
+    memoryPercent = 100;
     algorithm = "zstd";
   };
 
