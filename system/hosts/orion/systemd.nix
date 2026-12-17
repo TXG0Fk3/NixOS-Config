@@ -30,6 +30,11 @@
           [ -d "$wm" ] || continue
           { printf '%s\n' "$hypr_low" > "$wm/dmem.low"; } 2>/dev/null || true
           { printf '%s\n' "$hypr_low" > "''${wm%/*}/dmem.low"; } 2>/dev/null || true
+          p=''${wm%/*/*}
+          while [ "$p" != "$root" ]; do
+            { printf '%s\n' "$cap" > "$p/dmem.low"; } 2>/dev/null || true
+            p=''${p%/*}
+          done
         done
 
         for scope in \
