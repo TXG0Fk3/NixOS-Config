@@ -39,17 +39,22 @@ in
     virtualisation.oci-containers.containers.qbittorrent = {
       image = "lscr.io/linuxserver/qbittorrent:5.3.1";
       autoStart = true;
-      user = "${toString config.users.users.${cfg.user}.uid}:${toString config.users.groups.users.gid}";
       environment = {
-        TZ = "America/Maceio";
+        PUID = toString config.users.users.${cfg.user}.uid;
+        PGID = toString config.users.groups.users.gid;
+        TZ = config.time.timeZone;
         WEBUI_PORT = "8080";
-        TORRENT_PORT = "50322"; # This variable serves no purpose, but it's included here for clarity
+        TORRENTING_PORT = "50322";
       };
       volumes = [
         "/var/lib/containers/qbittorrent/config:/config"
         "${cfg.storagePath}:${cfg.storagePath}"
       ];
-      extraOptions = [ "--network=host" ];
+      ports = [
+        "127.0.0.1:8080:8080"
+        "50322:50322/tcp"
+        "50322:50322/udp"
+      ];
     };
 
     networking.firewall.allowedTCPPorts = [ 50322 ];

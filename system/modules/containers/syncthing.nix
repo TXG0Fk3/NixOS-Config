@@ -35,7 +35,7 @@ in
       image = "docker.io/syncthing/syncthing:2.2.0";
       user = "${toString config.users.users.${cfg.user}.uid}:${toString config.users.groups.users.gid}";
       environment = {
-        TZ = "America/Maceio";
+        TZ = config.time.timeZone;
       };
       volumes = [
         "/var/lib/containers/syncthing:/var/syncthing"

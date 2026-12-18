@@ -21,7 +21,10 @@ in
     virtualisation.oci-containers.containers.playit = {
       image = "ghcr.io/playit-cloud/playit-agent:2.1.1";
       autoStart = false;
-      extraOptions = [ "--network=host" ];
+      extraOptions = [
+        "--network=host"
+        "--cap-drop=ALL"
+      ];
       environmentFiles = [
         cfg.secretKeyFile
       ];

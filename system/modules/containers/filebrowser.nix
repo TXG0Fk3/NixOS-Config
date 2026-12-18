@@ -25,11 +25,13 @@ in
     user = lib.mkOption {
       type = lib.types.str;
       default = "admin";
+      description = "The username that will own FileBrowser data files.";
     };
 
     storagePath = lib.mkOption {
       type = lib.types.str;
       default = "/mnt/storage";
+      description = "Host storage path exposed inside FileBrowser at /srv/storage.";
     };
   };
 
@@ -40,6 +42,8 @@ in
           ""
           "/data"
         ];
+
+    systemd.services."podman-filebrowser".unitConfig.RequiresMountsFor = [ cfg.storagePath ];
 
     virtualisation.oci-containers.containers.filebrowser = {
       image = "ghcr.io/gtsteffaniak/filebrowser:2.1.0-stable";
@@ -53,7 +57,7 @@ in
         "/var/lib/containers/filebrowser/data:/home/filebrowser/data"
         "${configFile}:/etc/filebrowser/config.yaml:ro"
 
-        "${cfg.storagePath}:/srv/storage"
+        "${cfg.storagePath}:/srv/storage:rslave"
         "/var/lib/containers:/srv/configs"
         "/home/${cfg.user}:/srv/home-user"
       ];

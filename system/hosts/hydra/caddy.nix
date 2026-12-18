@@ -213,6 +213,10 @@ in
     };
   };
 
+  systemd.services."acme-order-renew-${domain}".unitConfig.OnFailure = [
+    "hydra-discord-alert@%N.service"
+  ];
+
   systemd.services.hydra-telemetry = {
     description = "Collect Hydra hardware telemetry and service status";
     wantedBy = [ "multi-user.target" ];

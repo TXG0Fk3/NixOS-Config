@@ -10,6 +10,96 @@ let
   btrfsRoot = "/var/lib/btrfs-cloud-wd";
   stagingDir = "/run/hydra-backup";
 
+  sqliteBackup = pkgs.writers.writePython3 "hydra-sqlite-backup" { } ''
+    import os
+    import shutil
+    import sqlite3
+    import sys
+    import tempfile
+
+    SQLITE_MAGIC = b"SQLite format 3\x00"
+    SQLITE_EXTS = (".db", ".sqlite", ".sqlite3")
+
+
+    def is_sqlite(path):
+        try:
+            with open(path, "rb") as f:
+                return f.read(16) == SQLITE_MAGIC
+        except OSError:
+            return False
+
+
+    def backup_one(db_path, dst_path, tmp_root):
+        st = os.stat(db_path)
+        tmp_dir = tempfile.mkdtemp(dir=tmp_root)
+        try:
+            os.chown(tmp_dir, st.st_uid, st.st_gid)
+            os.chmod(tmp_dir, 0o700)
+            tmp_out = os.path.join(tmp_dir, "backup.db")
+
+            pid = os.fork()
+            if pid == 0:
+                code = 1
+                try:
+                    os.chdir(os.path.dirname(db_path))
+                    if os.geteuid() == 0:
+                        os.setgroups([])
+                        os.setgid(st.st_gid)
+                        os.setuid(st.st_uid)
+                    src = sqlite3.connect(
+                        os.path.basename(db_path), timeout=5.0
+                    )
+                    try:
+                        dst = sqlite3.connect(tmp_out)
+                        try:
+                            src.backup(dst)
+                        finally:
+                            dst.close()
+                    finally:
+                        src.close()
+                    code = 0
+                except Exception as err:
+                    sys.stderr.write(
+                        f"sqlite backup failed for {db_path}: {err}\n"
+                    )
+                finally:
+                    os._exit(code)
+
+            _, status = os.waitpid(pid, 0)
+            if not os.WIFEXITED(status) or os.WEXITSTATUS(status) != 0:
+                raise RuntimeError(
+                    f"sqlite backup child failed for {db_path}"
+                )
+
+            os.makedirs(os.path.dirname(dst_path), exist_ok=True)
+            os.replace(tmp_out, dst_path)
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+    def main():
+        src_dir, dst_dir, tmp_root = sys.argv[1], sys.argv[2], sys.argv[3]
+        if not os.path.isdir(src_dir):
+            return
+        os.makedirs(dst_dir, exist_ok=True)
+        os.makedirs(tmp_root, mode=0o755, exist_ok=True)
+        os.chmod(tmp_root, 0o755)
+
+        for root, _, files in os.walk(src_dir):
+            for name in files:
+                if not name.endswith(SQLITE_EXTS):
+                    continue
+                db_path = os.path.join(root, name)
+                if not os.path.isfile(db_path) or not is_sqlite(db_path):
+                    continue
+                rel = os.path.relpath(db_path, src_dir)
+                backup_one(db_path, os.path.join(dst_dir, rel), tmp_root)
+
+
+    if __name__ == "__main__":
+        main()
+  '';
+
   prepareScript = pkgs.writeShellScript "hydra-backup-prepare" ''
     set -euo pipefail
 
@@ -23,28 +113,15 @@ let
     ${pkgs.btrfs-progs}/bin/btrfs subvolume snapshot -r "${btrfsRoot}/@cloud" "${btrfsRoot}/@snap-cloud"
     ${pkgs.btrfs-progs}/bin/btrfs subvolume snapshot -r "${btrfsRoot}/@forgejo" "${btrfsRoot}/@snap-forgejo"
 
-    dump_sqlite_dir() {
-      local src_dir="$1"
-      local dst_dir="$2"
-      [ -d "$src_dir" ] || return 0
-      mkdir -p "$dst_dir"
-      while IFS= read -r -d "" db; do
-        if ${pkgs.coreutils}/bin/head -c 16 "$db" 2>/dev/null | ${pkgs.gnugrep}/bin/grep -q "^SQLite format 3"; then
-          local rel="''${db#"$src_dir"/}"
-          mkdir -p "$dst_dir/$(${pkgs.coreutils}/bin/dirname "$rel")"
-          ${pkgs.sqlite}/bin/sqlite3 "$db" ".timeout 5000" ".backup '$dst_dir/$rel'"
-        fi
-      done < <(${pkgs.findutils}/bin/find "$src_dir" -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0)
-    }
-
-    rm -rf "${stagingDir}/db"
-    dump_sqlite_dir "/mnt/forgejo" "${stagingDir}/db/forgejo"
-    dump_sqlite_dir "/var/lib/containers/filebrowser/data" "${stagingDir}/db/filebrowser"
-    dump_sqlite_dir "/var/lib/containers/jellyfin/config/data" "${stagingDir}/db/jellyfin"
-    dump_sqlite_dir "/var/lib/containers/crafty/config" "${stagingDir}/db/crafty"
-    dump_sqlite_dir "/var/lib/radarr/.config/Radarr" "${stagingDir}/db/radarr"
-    dump_sqlite_dir "/var/lib/sonarr/.config/NzbDrone" "${stagingDir}/db/sonarr"
-    dump_sqlite_dir "/var/lib/prowlarr" "${stagingDir}/db/prowlarr"
+    mkdir -p "${stagingDir}"
+    chmod 0755 "${stagingDir}"
+    rm -rf "${stagingDir}/db" "${stagingDir}/tmp"
+    ${sqliteBackup} "/mnt/forgejo" "${stagingDir}/db/forgejo" "${stagingDir}/tmp"
+    ${sqliteBackup} "/var/lib/containers/filebrowser/data" "${stagingDir}/db/filebrowser" "${stagingDir}/tmp"
+    ${sqliteBackup} "/var/lib/containers/jellyfin/config/data" "${stagingDir}/db/jellyfin" "${stagingDir}/tmp"
+    ${sqliteBackup} "/var/lib/containers/crafty/config" "${stagingDir}/db/crafty" "${stagingDir}/tmp"
+    ${sqliteBackup} "/var/lib/radarr/.config/Radarr" "${stagingDir}/db/radarr" "${stagingDir}/tmp"
+    ${sqliteBackup} "/var/lib/sonarr/.config/NzbDrone" "${stagingDir}/db/sonarr" "${stagingDir}/tmp"
   '';
 
   cleanupScript = pkgs.writeShellScript "hydra-backup-cleanup" ''
@@ -53,7 +130,7 @@ let
     ${pkgs.btrfs-progs}/bin/btrfs subvolume delete "${btrfsRoot}/@snap-cloud" 2>/dev/null || true
     ${pkgs.btrfs-progs}/bin/btrfs subvolume delete "${btrfsRoot}/@snap-forgejo" 2>/dev/null || true
 
-    rm -rf "${stagingDir}/db"
+    rm -rf "${stagingDir}/db" "${stagingDir}/tmp"
   '';
 
   notifyScript = pkgs.writeShellScript "hydra-backup-notify" ''
@@ -183,7 +260,6 @@ in
         "/var/lib/containers/qbittorrent"
         "/var/lib/radarr/.config/Radarr"
         "/var/lib/sonarr/.config/NzbDrone"
-        "/var/lib/prowlarr"
       ];
 
       exclude = [
@@ -193,15 +269,13 @@ in
         "/var/lib/containers/jellyfin/config/data/**/*.db*"
         "/var/lib/containers/jellyfin/config/transcodes"
         "/var/lib/containers/crafty/config/**/*.sqlite*"
+        "/var/lib/containers/syncthing/**/index-v2*"
         "/var/lib/radarr/.config/Radarr/*.db*"
         "/var/lib/radarr/.config/Radarr/logs"
         "/var/lib/radarr/.config/Radarr/Sentry"
         "/var/lib/sonarr/.config/NzbDrone/*.db*"
         "/var/lib/sonarr/.config/NzbDrone/logs"
         "/var/lib/sonarr/.config/NzbDrone/Sentry"
-        "/var/lib/prowlarr/*.db*"
-        "/var/lib/prowlarr/logs"
-        "/var/lib/prowlarr/Sentry"
       ];
     };
 

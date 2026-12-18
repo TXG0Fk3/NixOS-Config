@@ -49,7 +49,7 @@ in
       image = "docker.io/jellyfin/jellyfin:12.4";
       user = "${toString config.users.users.${cfg.user}.uid}:${toString config.users.groups.users.gid}";
       environment = {
-        TZ = "America/Maceio";
+        TZ = config.time.timeZone;
       };
       volumes = [
         "/var/lib/containers/jellyfin/config:/config"
@@ -62,8 +62,9 @@ in
         "7359:7359/udp"
       ];
       extraOptions = [
-        "--device=/dev/dri/renderD128:/dev/dri/renderD128"
-        "--device=/dev/dri/card1:/dev/dri/card1"
+        "--device=/dev/dri:/dev/dri"
+        "--group-add=${toString config.users.groups.render.gid}"
+        "--group-add=${toString config.users.groups.video.gid}"
       ];
     };
 

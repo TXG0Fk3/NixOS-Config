@@ -35,7 +35,7 @@ in
       autoStart = false;
       user = "${toString config.users.users.${cfg.user}.uid}:${toString config.users.groups.users.gid}";
       environment = {
-        TZ = "America/Maceio";
+        TZ = config.time.timeZone;
       };
       volumes = [
         "/var/lib/containers/crafty/backups:/crafty/backups"
@@ -46,7 +46,6 @@ in
       ];
       ports = [
         "127.0.0.1:8443:8443"
-        "8123:8123"
         "19132:19132/udp"
         "25500-25600:25500-25600"
       ];

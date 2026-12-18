@@ -5,6 +5,29 @@
   ...
 }:
 
+let
+  discordAlertScript = pkgs.writeShellScript "hydra-discord-alert" ''
+    set -euo pipefail
+    unit="''${1:-unknown}"
+    webhook=$(<"${config.sops.secrets."discord-webhook".path}")
+    payload=$(${pkgs.jq}/bin/jq -n \
+      --arg title "Service Failed on ${config.networking.hostName}: $unit" \
+      --arg unit "$unit" \
+      --arg desc "Check logs with: journalctl -u $unit.service -n 50" \
+      '{
+        username: "Hydra Alerts",
+        embeds: [{
+          title: $title[0:256],
+          color: 16729440,
+          fields: [
+            { name: "Service", value: (if $unit == "" then "unknown" else $unit[0:1024] end), inline: true }
+          ],
+          description: $desc[0:4096]
+        }]
+      }')
+    ${pkgs.curl}/bin/curl -fsSL -H "Content-Type: application/json" -d "$payload" "$webhook"
+  '';
+in
 {
   imports = [
     ./hardware.nix
@@ -58,6 +81,7 @@
   # Network
   networking = {
     hostName = "Hydra";
+    useDHCP = false;
     defaultGateway = "192.168.1.1";
     firewall = {
       enable = true;
@@ -65,7 +89,7 @@
         22 # SSH
       ];
       allowedUDPPorts = [
-        5520 # Hyale Server
+        5520 # Hytale Server
 
         27015 # Query port for Steam server browser
         7777 # ARK Game client port
@@ -99,6 +123,9 @@
     isNormalUser = true;
     uid = 1000;
     extraGroups = [ "wheel" ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBXKNKh0MYpsYUZWPhZXllamP0fR91gwClkcHEyMAkYK orion-to-hydra"
+    ];
   };
   nix.settings.trusted-users = [ "admin" ];
 
@@ -232,6 +259,13 @@
       enableUserSlices = true;
     };
     services = {
+      "hydra-discord-alert@" = {
+        description = "Send Discord alert for failed Hydra service (%i)";
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${discordAlertScript} %i";
+        };
+      };
       sshd.serviceConfig.OOMScoreAdjust = -900;
       radarr.unitConfig.RequiresMountsFor = [
         "/mnt/media"

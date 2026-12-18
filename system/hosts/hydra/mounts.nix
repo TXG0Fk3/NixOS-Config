@@ -2,22 +2,23 @@
 
 let
   smartdDiscord = pkgs.writeShellScript "smartd-discord" ''
+    set -euo pipefail
     cat > /dev/null
     webhook=$(<"${config.sops.secrets."discord-webhook".path}")
     payload=$(${pkgs.jq}/bin/jq -n \
-      --arg title "SMART Alert on ${config.networking.hostName}: $SMARTD_SUBJECT" \
-      --arg device "$SMARTD_DEVICESTRING" \
-      --arg type "$SMARTD_FAILTYPE" \
-      --arg msg "$SMARTD_FULLMESSAGE" \
+      --arg title "SMART Alert on ${config.networking.hostName}: ''${SMARTD_SUBJECT:-Unknown}" \
+      --arg device "''${SMARTD_DEVICESTRING:-N/A}" \
+      --arg type "''${SMARTD_FAILTYPE:-N/A}" \
+      --arg msg "''${SMARTD_FULLMESSAGE:-No details provided}" \
       '{
         username: "Hydra SMART",
         embeds: [{
-          title: $title,
+          title: $title[0:256],
           color: 16729440,
           fields: [
-            { name: "Device", value: $device, inline: true },
-            { name: "Failure Type", value: $type, inline: true },
-            { name: "Details", value: $msg }
+            { name: "Device", value: (if $device == "" then "N/A" else $device[0:1024] end), inline: true },
+            { name: "Failure Type", value: (if $type == "" then "N/A" else $type[0:1024] end), inline: true },
+            { name: "Details", value: (if $msg == "" then "N/A" else $msg[0:1024] end) }
           ]
         }]
       }')
@@ -46,7 +47,6 @@ in
       "noatime"
       "nofail"
       "space_cache=v2"
-      "autodefrag"
     ];
   };
 
@@ -84,8 +84,8 @@ in
   ];
 
   services.udev.extraRules = ''
-    KERNEL=="sd[a-z]", ENV{ID_SERIAL_SHORT}=="WD-WXA2A90F6V75", RUN+="${pkgs.hdparm}/bin/hdparm -B 254 -S 0 -M 254 %N"
-    KERNEL=="sd[a-z]", ENV{ID_SERIAL_SHORT}=="WD-WXK2AC0RCVLC", RUN+="${pkgs.hdparm}/bin/hdparm -B 254 -S 0 -M 254 %N"
+    ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ENV{ID_SERIAL_SHORT}=="WD-WXA2A90F6V75", RUN+="${pkgs.hdparm}/bin/hdparm -B 254 -S 0 -M 254 %N"
+    ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ENV{ID_SERIAL_SHORT}=="WD-WXK2AC0RCVLC", RUN+="${pkgs.hdparm}/bin/hdparm -B 254 -S 0 -M 254 %N"
   '';
 
   services = {
@@ -107,4 +107,8 @@ in
       fileSystems = [ "/mnt/cloud" ];
     };
   };
+
+  systemd.services."btrfs-scrub@".unitConfig.OnFailure = [
+    "hydra-discord-alert@%N.service"
+  ];
 }
