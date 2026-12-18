@@ -20,7 +20,7 @@ let
     }
 
     enter_zen() {
-      mkdir -p "$state_dir"
+      ${pkgs.coreutils}/bin/mkdir -p "$state_dir"
 
       local had_waybar=0 had_hyprpaper=0 prev_pause=0
 
@@ -28,11 +28,8 @@ let
       is_active hyprpaper.service && had_hyprpaper=1
       prev_pause=$("$dunstctl" get-pause-level 2>/dev/null || echo 0)
 
-      cat > "$state_file" <<EOF
-    had_waybar=$had_waybar
-    had_hyprpaper=$had_hyprpaper
-    prev_pause=$prev_pause
-    EOF
+      printf 'had_waybar=%s\nhad_hyprpaper=%s\nprev_pause=%s\n' \
+        "$had_waybar" "$had_hyprpaper" "$prev_pause" > "$state_file"
 
       [ "$had_waybar" = 1 ] && "$systemctl" --user stop waybar.service 2>/dev/null || true
       [ "$had_hyprpaper" = 1 ] && "$systemctl" --user stop hyprpaper.service 2>/dev/null || true
@@ -47,9 +44,14 @@ let
       local had_waybar=1 had_hyprpaper=1 prev_pause=0
 
       if [ -r "$state_file" ]; then
-        # shellcheck disable=SC1090
-        . "$state_file"
-        rm -f "$state_file"
+        while IFS='=' read -r k v; do
+          case "$k" in
+            had_waybar) had_waybar="$v" ;;
+            had_hyprpaper) had_hyprpaper="$v" ;;
+            prev_pause) prev_pause="$v" ;;
+          esac
+        done < "$state_file"
+        ${pkgs.coreutils}/bin/rm -f "$state_file"
       fi
 
       hyprctl eval 'hl.config({ general = { gaps_in = 5, gaps_out = 10, border_size = 1 }, animations = { enabled = true } })' >/dev/null 2>&1 || true

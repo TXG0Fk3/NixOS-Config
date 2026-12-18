@@ -365,21 +365,21 @@ in
         exec = pkgs.writeShellScript "waybar-fps" ''
           dir="${config.xdg.cacheHome}/mangohud"
           [ -d "$dir" ] || exit 0
-          now=$(date +%s)
+          now=$(${pkgs.coreutils}/bin/date +%s)
           latest_fps=""
           latest_mtime=0
 
           for f in "$dir"/*.csv; do
             [ -f "$f" ] || continue
-            case "$f" in *_summary.csv) rm -f "$f"; continue ;; esac
-            mtime=$(stat -c %Y "$f" 2>/dev/null || echo 0)
+            case "$f" in *_summary.csv) ${pkgs.coreutils}/bin/rm -f "$f"; continue ;; esac
+            mtime=$(${pkgs.coreutils}/bin/stat -c %Y "$f" 2>/dev/null || echo 0)
             age=$(( now - mtime ))
             if [ "$age" -gt 5 ]; then
-              [ "$age" -gt 60 ] && rm -f "$f"
+              [ "$age" -gt 60 ] && ${pkgs.coreutils}/bin/rm -f "$f"
               continue
             fi
             if [ "$mtime" -ge "$latest_mtime" ]; then
-              line=$(tail -n 1 "$f" 2>/dev/null)
+              line=$(${pkgs.coreutils}/bin/tail -n 1 "$f" 2>/dev/null)
               fps=''${line%%,*}
               case "$fps" in
                 [0-9]*)

@@ -59,7 +59,6 @@ hl.config({
 })
 
 hl.curve("snappy", { type = "bezier", points = { {0.2, 1}, {0.25, 1} } })
-hl.curve("linear", { type = "bezier", points = { {0, 0}, {1, 1} } })
 
 hl.animation({ leaf = "global",        enabled = true, speed = 2,   bezier = "snappy" })
 hl.animation({ leaf = "border",        enabled = true, speed = 2,   bezier = "snappy" })

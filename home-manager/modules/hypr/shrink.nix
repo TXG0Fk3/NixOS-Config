@@ -124,7 +124,8 @@ let
       if ! run_ffmpeg "SHRINK (CPU 1/2)" 0 50 \
         -i "$src" -c:v libx264 -preset fast -b:v "''${v_kbps}k" -pix_fmt yuv420p "''${vf_cpu[@]}" \
         -pass 1 -passlogfile "$passlog" -an -f mp4 /dev/null; then
-        err=$(escape_pango "$(${pkgs.coreutils}/bin/tail -n1 "$tmp_dir/err.log" 2>/dev/null || echo "Pass 1 failed")")
+        err_raw=$(${pkgs.coreutils}/bin/tail -n1 "$tmp_dir/err.log" 2>/dev/null || true)
+        err=$(escape_pango "''${err_raw:-Pass 1 failed}")
         ${pkgs.dunst}/bin/dunstify -C 99124 2>/dev/null || true
         ${pkgs.dunst}/bin/dunstify -a "clip-shrink" -u normal -t 4000 "SHRINK FAILED" "$err"
         exit 1
@@ -133,7 +134,8 @@ let
       if ! run_ffmpeg "SHRINK (CPU 2/2)" 50 50 \
         -i "$src" -c:v libx264 -preset fast -b:v "''${v_kbps}k" -pix_fmt yuv420p "''${vf_cpu[@]}" \
         -pass 2 -passlogfile "$passlog" -c:a aac -b:a "''${a_kbps}k" -movflags +faststart "$tmp_out"; then
-        err=$(escape_pango "$(${pkgs.coreutils}/bin/tail -n1 "$tmp_dir/err.log" 2>/dev/null || echo "Pass 2 failed")")
+        err_raw=$(${pkgs.coreutils}/bin/tail -n1 "$tmp_dir/err.log" 2>/dev/null || true)
+        err=$(escape_pango "''${err_raw:-Pass 2 failed}")
         ${pkgs.dunst}/bin/dunstify -C 99124 2>/dev/null || true
         ${pkgs.dunst}/bin/dunstify -a "clip-shrink" -u normal -t 4000 "SHRINK FAILED" "$err"
         exit 1

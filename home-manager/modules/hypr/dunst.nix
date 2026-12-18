@@ -16,10 +16,10 @@ let
       mute) ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
     esac
 
-    out=$(${pkgs.wireplumber}/bin/wpctl get-volume @DEFAULT_AUDIO_SINK@)
+    out=$(${pkgs.wireplumber}/bin/wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true)
     if [[ "$out" == *"[MUTED]"* ]]; then
       ${pkgs.dunst}/bin/dunstify -a "volume-osd" -r 2593 -u low -t 1500 "VOLUME" "MUTED"
-    else
+    elif [[ "$out" == "Volume: "* ]]; then
       raw="''${out#Volume: }"
       raw="''${raw//./}"
       vol=$((10#$raw))
@@ -216,9 +216,9 @@ let
     fi
 
     if [ "$status" = "Playing" ]; then
-      ${pkgs.dunst}/bin/dunstify -a "media-osd" -r 2595 -u normal -t 2000 "''${icon_args[@]}" "󰐊 PLAYING" "$body"
+      ${pkgs.dunst}/bin/dunstify -a "media-osd" -r 2599 -u normal -t 2000 "''${icon_args[@]}" "󰐊 PLAYING" "$body"
     else
-      ${pkgs.dunst}/bin/dunstify -a "media-osd" -r 2595 -u low -t 2000 "''${icon_args[@]}" "󰏤 PAUSED" "$body"
+      ${pkgs.dunst}/bin/dunstify -a "media-osd" -r 2599 -u low -t 2000 "''${icon_args[@]}" "󰏤 PAUSED" "$body"
     fi
   '';
 
@@ -251,8 +251,6 @@ let
       exit 0
     fi
 
-    printf '%s' "$combined" > "$state_file"
-
     total=$(printf '%s\n' "$combined" | ${pkgs.coreutils}/bin/wc -l)
     body=$(printf '%s\n' "$combined" | ${pkgs.coreutils}/bin/head -n 10)
     if [ "$total" -gt 10 ]; then
@@ -260,13 +258,15 @@ let
     fi
 
     # Critical urgency + timeout 0 keeps the notification pinned until dismissed manually
-    ${pkgs.dunst}/bin/dunstify \
+    if ${pkgs.dunst}/bin/dunstify \
       -a "systemd-failed-notify" \
       -r 2598 \
       -u critical \
       -t 0 \
       "SYSTEMD FAILED ($total)" \
-      "$body"
+      "$body"; then
+      printf '%s' "$combined" > "$state_file"
+    fi
   '';
 in
 {
@@ -307,11 +307,11 @@ in
     settings = {
       global = {
         monitor = config.hypr.primaryMonitor;
-        font = "JetBrains Mono 10";
-        allow_markup = true;
+        font = "JetBrainsMono Nerd Font 10";
+        markup = "full";
         format = "<b>%s</b>\\n%b";
         sort = true;
-        indicate_missing = true;
+        indicate_hidden = true;
         alignment = "left";
         show_age_threshold = 60;
         word_wrap = true;
@@ -320,13 +320,12 @@ in
         hide_duplicate_count = false;
 
         width = "(300, 380)";
-        height = 150;
-        offset = "10x10";
+        height = "(0, 150)";
+        offset = "(10, 10)";
         origin = "top-right";
         notification_limit = 5;
 
         corner_radius = 0;
-        border_size = 1;
         padding = 12;
         horizontal_padding = 16;
         text_icon_padding = 10;

@@ -9,7 +9,8 @@ let
   gsrPatchConfig = pkgs.writeShellScript "gsr-patch-config" ''
     cfg="${config.xdg.configHome}/gpu-screen-recorder/config_ui"
     if [ -f "$cfg" ]; then
-      tmp=$(${pkgs.coreutils}/bin/mktemp)
+      tmp=$(${pkgs.coreutils}/bin/mktemp "$(${pkgs.coreutils}/bin/dirname "$cfg")/.config_ui.XXXXXX")
+      trap '${pkgs.coreutils}/bin/rm -f "$tmp"' EXIT
       ${pkgs.jq}/bin/jq '
         .main.hotkeys_enable_option = "enable_hotkeys_no_grab" |
         .main.rounded_corners = false |
@@ -40,7 +41,7 @@ in
   };
 
   home.activation.gsrConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    ${gsrPatchConfig}
-    /run/current-system/sw/bin/gsr-ui-cli reload-config >/dev/null 2>&1 || true
+    run ${gsrPatchConfig}
+    run /run/current-system/sw/bin/gsr-ui-cli reload-config >/dev/null 2>&1 || true
   '';
 }

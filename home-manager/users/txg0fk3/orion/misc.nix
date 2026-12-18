@@ -4,6 +4,7 @@ let
   discordEacRpc = pkgs.writers.writePython3 "discord-eac-rpc" { } ''
     import json
     import os
+    import select
     import socket
     import struct
     import time
@@ -28,12 +29,23 @@ let
             s.recv(n)
 
 
+    def is_alive(s):
+        try:
+            r, _, _ = select.select([s], [], [], 0)
+            if r:
+                return bool(s.recv(4096))
+            return True
+        except OSError:
+            return False
+
+
     def find_game():
         for e in os.scandir("/proc"):
             if not e.name.isdigit():
                 continue
             try:
-                raw = open(f"/proc/{e.name}/cmdline", "rb").read()
+                with open(f"/proc/{e.name}/cmdline", "rb") as f:
+                    raw = f.read()
                 cmd0 = raw.split(b"\x00", 1)[0].decode("utf-8", "ignore")
                 exe = cmd0.replace("\\", "/").rsplit("/", 1)[-1].lower()
                 if exe in GAMES:
@@ -45,8 +57,14 @@ let
 
     while True:
         found = find_game()
+        if sock is not None and (
+            not found or found[0] != active_pid or not is_alive(sock)
+        ):
+            sock.close()
+            sock = active_pid = None
         if found and sock is None and os.path.exists(path):
             pid, app_id, start = found
+            s = None
             try:
                 s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
                 s.settimeout(5)
@@ -61,11 +79,9 @@ let
                     "nonce": str(uuid.uuid4()),
                 })
                 sock, active_pid = s, pid
-            except OSError:
-                s.close()
-        elif sock and (not found or found[0] != active_pid):
-            sock.close()
-            sock = active_pid = None
+            except (OSError, EOFError):
+                if s is not None:
+                    s.close()
         time.sleep(15)
   '';
 in

@@ -19,8 +19,10 @@ let
     kill_watcher() {
       if [ -r "$pid_file" ]; then
         read -r pid < "$pid_file" || true
-        [ -n "''${pid:-}" ] && kill "$pid" 2>/dev/null || true
-        rm -f "$pid_file"
+        if [ -n "''${pid:-}" ]; then
+          kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true
+        fi
+        ${pkgs.coreutils}/bin/rm -f "$pid_file"
       fi
     }
 
@@ -39,8 +41,8 @@ let
         ${pkgs.dunst}/bin/dunstctl set-pause-level 60
       fi
 
-      ${pkgs.coreutils}/bin/nohup ${pkgs.bash}/bin/bash -c \
-        'sleep "$1" && exec "$2" _advance "$3"' _ "$duration" "$0" "$token" \
+      ${pkgs.util-linux}/bin/setsid ${pkgs.bash}/bin/bash -c \
+        '${pkgs.coreutils}/bin/sleep "$1" && exec "$2" _advance "$3"' _ "$duration" "$0" "$token" \
         </dev/null >/dev/null 2>&1 &
       echo "$!" > "$pid_file"
 
@@ -53,14 +55,14 @@ let
         read -r _ _ prev_pause _ < "$state_file" || true
       fi
       kill_watcher
-      rm -f "$state_file"
+      ${pkgs.coreutils}/bin/rm -f "$state_file"
       ${pkgs.dunst}/bin/dunstctl set-pause-level "''${prev_pause:-0}"
       refresh_waybar
     }
 
     start_focus_new() {
       local prev_pause
-      mkdir -p "$state_dir"
+      ${pkgs.coreutils}/bin/mkdir -p "$state_dir"
       prev_pause=$(${pkgs.dunst}/bin/dunstctl get-pause-level 2>/dev/null || echo 0)
       start_phase focus ${toString focusDuration} "$prev_pause"
       ${pkgs.dunst}/bin/dunstify -a "focus-mode" -r 2596 -u normal -t 3000 "FOCUS" "25:00 (DND enabled)"
@@ -90,7 +92,7 @@ let
         fi
         ;;
       long-break)
-        mkdir -p "$state_dir"
+        ${pkgs.coreutils}/bin/mkdir -p "$state_dir"
         if [ -r "$state_file" ]; then
           read -r _ _ prev_pause _ < "$state_file" || true
         else

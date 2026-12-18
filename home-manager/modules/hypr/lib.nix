@@ -4,9 +4,9 @@
   escapePango = ''
     escape_pango() {
       local s="$1"
-      s="''${s//&/&amp;}"
-      s="''${s//</&lt;}"
-      s="''${s//>/&gt;}"
+      s="''${s//&/\&amp;}"
+      s="''${s//</\&lt;}"
+      s="''${s//>/\&gt;}"
       printf '%s' "$s"
     }
   '';
@@ -47,8 +47,10 @@
       tmp_dir=$(${pkgs.coreutils}/bin/mktemp -d)
       printf '%s\n' "$$" > "$pid_file"
       cleanup() {
-        ${pkgs.coreutils}/bin/rm -f "$pid_file"
-        ${pkgs.dunst}/bin/dunstify -C ${toString notifId} 2>/dev/null || true
+        if [ "$(${pkgs.coreutils}/bin/cat "$pid_file" 2>/dev/null || true)" = "$$" ]; then
+          ${pkgs.coreutils}/bin/rm -f "$pid_file"
+          ${pkgs.dunst}/bin/dunstify -C ${toString notifId} 2>/dev/null || true
+        fi
         ${pkgs.coreutils}/bin/rm -rf "$tmp_dir"
       }
       trap cleanup EXIT

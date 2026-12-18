@@ -148,7 +148,7 @@ let
             upload_file="''${paths[0]}"
           elif [ "''${#paths[@]}" -eq 1 ] && [ -d "''${paths[0]}" ]; then
             zip_dir "''${paths[0]}"
-          elif [ "''${#paths[@]}" -ge 1 ]; then
+          elif [ "''${#paths[@]}" -gt 1 ]; then
             zip_items "clipboard-files.zip" "''${#paths[@]} items" "''${paths[@]}"
           fi
         fi
@@ -292,7 +292,7 @@ let
 
     ${pkgs.kitty}/bin/kitty --class clip-qr --title "QR Code" -o window_padding_width=12 \
       ${pkgs.bash}/bin/bash -c '
-        clear
+        ${pkgs.ncurses}/bin/clear
         cols=$(${pkgs.ncurses}/bin/tput cols)
         lines=$(${pkgs.ncurses}/bin/tput lines)
         img_lines=$((lines - 3))
