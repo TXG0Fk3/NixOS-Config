@@ -141,7 +141,7 @@ let
         printf "\033]P%x%s" "$i" "$col"
         i=$(( i + 1 ))
       done
-      clear
+      ${pkgs.ncurses}/bin/clear
     fi
   '';
 

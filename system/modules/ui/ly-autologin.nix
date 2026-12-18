@@ -23,9 +23,7 @@ let
     name = "ly-arm-reboot-autologin";
     runtimeInputs = with pkgs; [
       coreutils
-      gawk
       getent
-      gnugrep
       gnused
       systemd
       util-linux
@@ -199,7 +197,6 @@ let
     name = "ly-launch";
     runtimeInputs = with pkgs; [
       coreutils
-      gnugrep
       gnused
       util-linux
     ];
@@ -217,7 +214,7 @@ let
       if [ -f "${tokenFile}" ] && [ ! -L "${tokenFile}" ]; then
         tok_owner=$(stat -c '%u' "${tokenFile}" 2>/dev/null || true)
         if [ "$tok_owner" = "0" ]; then
-          tmp_tok=$(mktemp /run/ly-reboot-token.XXXXXX)
+          tmp_tok=$(mktemp "${tokenDir}/.consuming.XXXXXX")
           chmod 0600 "$tmp_tok"
           if mv -f "${tokenFile}" "$tmp_tok" 2>/dev/null; then
             tok_uid=$(sed -n 's/^UID=//p' "$tmp_tok" | head -n1 || true)
@@ -311,6 +308,13 @@ in
       default = if active then "${lyArmRebootAutologin}/bin/ly-arm-reboot-autologin" else null;
       description = "Internal path to the root-only autologin arming helper.";
     };
+    tokenFile = lib.mkOption {
+      type = lib.types.str;
+      internal = true;
+      readOnly = true;
+      default = tokenFile;
+      description = "Internal path to the one-shot reboot autologin token file.";
+    };
   };
 
   config = lib.mkIf active {
@@ -319,6 +323,7 @@ in
     security = {
       polkit = {
         enable = lib.mkDefault true;
+        enablePkexecWrapper = lib.mkDefault true;
         extraConfig = ''
           polkit.addRule(function(action, subject) {
             if (action.id == "org.freedesktop.policykit.exec" &&
@@ -391,11 +396,15 @@ in
 
     systemd.services.ly-clear-reboot-autologin-on-poweroff = {
       description = "Clear one-shot Ly autologin token on poweroff or halt";
+      unitConfig.DefaultDependencies = false;
       wantedBy = [
         "poweroff.target"
         "halt.target"
       ];
-      before = [ "shutdown.target" ];
+      before = [
+        "shutdown.target"
+        "umount.target"
+      ];
       serviceConfig = {
         Type = "oneshot";
         ExecStart = "${pkgs.coreutils}/bin/rm -f ${tokenFile}";
