@@ -20,37 +20,55 @@ let
     ${pkgs.procps}/bin/pkill -RTMIN+14 waybar 2>/dev/null || true
   '';
 
-  # Convenient Gamescope wrapper for Steam launch options (e.g. `gs %command%`, `gs fsr 60 %command%`)
+  # Convenient Gamescope wrapper for Steam launch options (e.g. `gs %command%`, `gs fsr 720 60 %command%`)
   gamescopeWrapper = pkgs.writeShellScriptBin "gs" ''
     set -euo pipefail
 
     if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
       printf '%s\n' \
-        'Usage: gs [fsr] [vrr] [FPS] [--] <command...>' \
-        '  gs %command%           1080p fullscreen + cursor grab' \
-        '  gs fsr %command%       900p -> 1080p FSR1 upscale' \
-        '  gs 60 %command%        1080p + 60 FPS cap + VRR' \
-        '  gs fsr 60 %command%    Combine presets'
+        'Usage: gs [fsr [HEIGHT|HEIGHTp]] [vrr] [FPS] [--] <command...>' \
+        '  gs %command%               1080p fullscreen + cursor grab' \
+        '  gs fsr %command%           900p -> 1080p FSR1 upscale' \
+        '  gs fsr 720 %command%       720p (16:9) -> 1080p FSR1 upscale' \
+        '  gs 60 %command%            1080p + 60 FPS cap + VRR' \
+        '  gs fsr 720 60 %command%    Combine presets'
       exit 0
     fi
 
     args=(-W 1920 -H 1080 -f --force-grab-cursor)
+    use_fsr=0
+    fsr_h=900
     use_vrr=0
+    fps_limit=""
 
     while [ "$#" -gt 0 ]; do
       case "$1" in
         fsr)
-          args+=(-w 1600 -h 900 -F fsr)
+          use_fsr=1
           shift
           ;;
         vrr)
           use_vrr=1
           shift
           ;;
+        [0-9]*p)
+          h="''${1%p}"
+          if [[ "$h" =~ ^[0-9]+$ ]] && [ "$h" -gt 0 ] && [ "$h" -le 1080 ]; then
+            use_fsr=1
+            fsr_h="$h"
+            shift
+          else
+            break
+          fi
+          ;;
         [0-9]*)
           if [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -gt 0 ]; then
-            args+=(-r "$1")
-            use_vrr=1
+            if [ "$use_fsr" -eq 1 ] && [ "$1" -ge 360 ] && [ "$1" -le 1080 ]; then
+              fsr_h="$1"
+            else
+              fps_limit="$1"
+              use_vrr=1
+            fi
             shift
           else
             break
@@ -66,11 +84,67 @@ let
       esac
     done
 
+    if [ "$use_fsr" -eq 1 ]; then
+      # Round 16:9 width to the nearest even integer (e.g. 768 -> 1366, 720 -> 1280)
+      fsr_w=$(( ( (fsr_h * 16 + 4) / 9 + 1 ) / 2 * 2 ))
+      args+=(-w "$fsr_w" -h "$fsr_h" -F fsr)
+    fi
+    [ -n "$fps_limit" ] && args+=(-r "$fps_limit")
     [ "$use_vrr" -eq 1 ] && args+=(--adaptive-sync)
     [ "$#" -gt 0 ] || { echo "gs: missing command" >&2; exit 1; }
 
     gamescope_bin=$(command -v gamescope 2>/dev/null || echo "${pkgs.gamescope}/bin/gamescope")
     exec "$gamescope_bin" "''${args[@]}" -- "$@"
+  '';
+
+  # Convenient FSR 4 INT8 wrapper for Steam launch options (e.g. `fsr4 %command%`, `fsr4 ind %command%`)
+  fsr4Wrapper = pkgs.writeShellScriptBin "fsr4" ''
+    set -euo pipefail
+
+    if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
+      printf '%s\n' \
+        'Usage: fsr4 [ind] [rdna2|lite] [opti] [--] <command...>' \
+        '  fsr4 %command%          Enable PROTON_FSR4_UPGRADE=1 + int8 model' \
+        '  fsr4 ind %command%      Also show on-screen FSR4 indicator' \
+        '  fsr4 rdna2 %command%    Use int8_rdna2 model (requires FSR4 >= 4.1.2)' \
+        '  fsr4 lite %command%     Use int8_lite model (requires FSR4 >= 4.1.2)' \
+        '  fsr4 opti %command%     Also enable PROTON_USE_OPTISCALER=1'
+      exit 0
+    fi
+
+    export PROTON_FSR4_UPGRADE="''${PROTON_FSR4_UPGRADE:-1}"
+    export PROTON_FSR4_MODEL="''${PROTON_FSR4_MODEL:-int8}"
+
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        ind)
+          export PROTON_FSR4_INDICATOR=1
+          shift
+          ;;
+        rdna2)
+          export PROTON_FSR4_MODEL=int8_rdna2
+          shift
+          ;;
+        lite)
+          export PROTON_FSR4_MODEL=int8_lite
+          shift
+          ;;
+        opti)
+          export PROTON_USE_OPTISCALER=1
+          shift
+          ;;
+        --)
+          shift
+          break
+          ;;
+        *)
+          break
+          ;;
+      esac
+    done
+
+    [ "$#" -gt 0 ] || { echo "fsr4: missing command" >&2; exit 1; }
+    exec "$@"
   '';
 
   # Work around upstream gamemode bug where IOPRIO_DONT_SET ("off") falls through to CLAMP(0, 7, value)
@@ -168,6 +242,7 @@ in
       };
     };
     extraPackages = with pkgs; [
+      fsr4Wrapper
       gamescopeWrapper
       lsfg-vk
       mangohud
@@ -282,6 +357,7 @@ in
         MANGOHUD = "1";
       };
     })
+    fsr4Wrapper
     gamescopeWrapper
     lsfg-vk
     lsfg-vk-ui
