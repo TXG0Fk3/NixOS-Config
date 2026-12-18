@@ -1,6 +1,6 @@
 # Easy Anti-Cheat (Linux v2) Setup
 
-Orion keeps the regular **Lanzaboote + `linuxBetelgeuse`** boot chain untouched and provisions an isolated, dual-boot **CachyOS EAC** UEFI entry (`CachyOS (EAC)`) alongside Epic's on-demand `easyanticheat_eos` systemd service.
+Orion keeps the regular **Lanzaboote + `linuxBetelgeuse`** boot chain untouched and provisions an isolated, dual-boot **CachyOS EAC** UEFI entry (`CachyOS EAC`) alongside Epic's on-demand `easyanticheat_eos` systemd service.
 
 ## Firmware Prerequisites
 
@@ -35,7 +35,7 @@ Make sure these UEFI/BIOS settings are enabled before setup:
   sudo eac-status
   systemctl status easyanticheat_eos.socket
   ```
-- **Launcher & GameMode:** `epic-games-launcher` from `nixpkgs` runs in Steam's FHS runtime environment with `LD_PRELOAD=libgamemodeauto.so.0` enabled. Close the launcher from the tray after gaming so `gamemoded` deactivates.
+- **Launcher & GameMode:** `epic-games-launcher` from `nixpkgs` runs in Steam's FHS runtime environment with `LD_PRELOAD=libgamemodeauto.so.0` and `MANGOHUD=1` enabled. `EpicGamesLauncher` is blacklisted in GameMode so only launched games activate `gamemoded`.
 
 ## File Layout
 

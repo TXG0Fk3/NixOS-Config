@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   system-modules,
   ...
@@ -30,6 +31,11 @@
   # Network
   networking = {
     hostName = "Phoenix";
+    networkmanager = {
+      enable = true;
+      dns = lib.mkForce "none";
+      settings.main.systemd-resolved = false;
+    };
     firewall.enable = true;
   };
 
@@ -46,7 +52,10 @@
   services.pipewire = {
     enable = true;
     pulse.enable = true;
-    alsa.enable = true;
+    alsa = {
+      enable = true;
+      support32Bit = true;
+    };
   };
 
   # Users
@@ -56,6 +65,13 @@
       "wheel"
       "networkmanager"
     ];
+  };
+
+  # Shell
+  programs.nh.flake = "github:TXG0Fk3/NixOS-Config";
+  programs.zsh.shellAliases = {
+    nr = "nh os switch";
+    nrb = "nh os boot";
   };
 
   # Flatpaks

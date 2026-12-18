@@ -20,19 +20,33 @@
       # so games filling 8 GiB VRAM do not evict Wayland scanout buffers.
       hypr_reserve=100663296
 
+      write_entries() {
+        local target="$1" entry
+        shift
+        for entry in "$@"; do
+          { printf '%s\n' "$entry" > "$target"; } 2>/dev/null || true
+        done
+      }
+
       apply() {
-        local cap vram_dev hypr_low wm scope p
-        cap=$(<"$root/dmem.capacity")
-        vram_dev=''${cap%% *}
-        hypr_low="$vram_dev $hypr_reserve"
+        local dev limit _rest wm scope p
+        local -a full_entries=() hypr_entries=()
+
+        [ -r "$root/dmem.capacity" ] || return 0
+        while read -r dev limit _rest; do
+          [ -n "$dev" ] && [ -n "$limit" ] || continue
+          full_entries+=("$dev $limit")
+          hypr_entries+=("$dev $hypr_reserve")
+        done < "$root/dmem.capacity"
+        [ "''${#full_entries[@]}" -gt 0 ] || return 0
 
         for wm in "$root"/user.slice/user-*.slice/user@*.service/session.slice/wayland-wm@hyprland.desktop.service; do
           [ -d "$wm" ] || continue
-          { printf '%s\n' "$hypr_low" > "$wm/dmem.low"; } 2>/dev/null || true
-          { printf '%s\n' "$hypr_low" > "''${wm%/*}/dmem.low"; } 2>/dev/null || true
+          write_entries "$wm/dmem.low" "''${hypr_entries[@]}"
+          write_entries "''${wm%/*}/dmem.low" "''${hypr_entries[@]}"
           p=''${wm%/*/*}
           while [ "$p" != "$root" ]; do
-            { printf '%s\n' "$cap" > "$p/dmem.low"; } 2>/dev/null || true
+            write_entries "$p/dmem.low" "''${full_entries[@]}"
             p=''${p%/*}
           done
         done
@@ -50,7 +64,7 @@
           [ -d "$scope" ] || continue
           p="$scope"
           while [ "$p" != "$root" ]; do
-            { printf '%s\n' "$cap" > "$p/dmem.low"; } 2>/dev/null || true
+            write_entries "$p/dmem.low" "''${full_entries[@]}"
             p=''${p%/*}
           done
         done

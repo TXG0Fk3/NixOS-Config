@@ -10,6 +10,7 @@
   eacCaDer,
   modDirVersion,
   armAutologinBin ? null,
+  autologinTokenFile ? null,
 }:
 
 let
@@ -95,26 +96,57 @@ let
         exit 1
       fi
 
-      ensure_in_bootorder "$num"
-      efibootmgr --quiet --bootnext "$num"
-      bootctl set-oneshot cachyos-eac.conf
-      bootctl set-timeout-oneshot 1 || true
+      bootnext_armed=0
+      oneshot_armed=0
+      rebooted=0
+      ${pkgs.lib.optionalString (armAutologinBin != null && autologinTokenFile != null) ''
+        autologin_armed=0
+      ''}
+
+      rollback() {
+        [ "$rebooted" -eq 1 ] && return 0
+        if [ "$oneshot_armed" -eq 1 ]; then
+          bootctl set-oneshot "" || true
+          bootctl set-timeout-oneshot "" || true
+        fi
+        if [ "$bootnext_armed" -eq 1 ]; then
+          efibootmgr --quiet --delete-bootnext || true
+        fi
+        ${pkgs.lib.optionalString (armAutologinBin != null && autologinTokenFile != null) ''
+          if [ "$autologin_armed" -eq 1 ]; then
+            rm -f "${autologinTokenFile}" || true
+          fi
+        ''}
+      }
+      trap rollback EXIT
+
       ${pkgs.lib.optionalString (armAutologinBin != null) ''
         if [ -n "''${PKEXEC_UID:-}" ]; then
           rc=0
           "${armAutologinBin}" --check-exclusive || rc=$?
-          [ "$rc" -eq 2 ] && exit 1
+          if [ "$rc" -eq 2 ]; then
+            exit 1
+          fi
+          ${pkgs.lib.optionalString (autologinTokenFile != null) ''
+            if [ "$rc" -eq 0 ]; then
+              autologin_armed=1
+            fi
+          ''}
         fi
       ''}
 
+      ensure_in_bootorder "$num"
+      efibootmgr --quiet --bootnext "$num"
+      bootnext_armed=1
+      bootctl set-oneshot cachyos-eac.conf
+      oneshot_armed=1
+      bootctl set-timeout-oneshot 1 || true
+
       if ! systemctl reboot; then
-        efibootmgr --quiet --delete-bootnext || true
-        bootctl set-oneshot "" || true
-        bootctl set-timeout-oneshot "" || true
-        rm -f /var/lib/ly-reboot-autologin/token || true
         echo "Error: systemctl reboot failed." >&2
         exit 1
       fi
+      rebooted=1
     '';
   };
 

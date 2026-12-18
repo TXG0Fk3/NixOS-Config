@@ -28,7 +28,8 @@
   # Shell
   programs.nh.flake = "github:TXG0Fk3/NixOS-Config";
   programs.zsh.shellAliases = {
-    nr = "nh os boot";
+    nr = "nh os switch";
+    nrb = "nh os boot";
   };
 
   # Packages
