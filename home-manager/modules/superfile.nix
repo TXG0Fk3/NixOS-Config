@@ -6,6 +6,7 @@ in
 {
   programs.superfile = {
     enable = true;
+    zoxidePackage = null;
     firstUseCheck = false;
 
     settings = {

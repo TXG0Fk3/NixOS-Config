@@ -56,7 +56,20 @@ let
       fi
     done
 
-    for f in storage-sync-v2.sqlite extension-preferences.json extension-settings.json prefs.js; do
+    if [ -f "$src/storage-sync-v2.sqlite" ]; then
+      tmp_db="$dest/storage-sync-v2.sqlite.tmp"
+      ${pkgs.coreutils}/bin/rm -f "$tmp_db"
+      if ${pkgs.sqlite}/bin/sqlite3 "$src/storage-sync-v2.sqlite" \
+        ".timeout 5000" \
+        ".backup '$tmp_db'"; then
+        ${pkgs.coreutils}/bin/mv -f "$tmp_db" "$dest/storage-sync-v2.sqlite"
+      else
+        ${pkgs.coreutils}/bin/rm -f "$tmp_db"
+        exit 1
+      fi
+    fi
+
+    for f in extension-preferences.json extension-settings.json prefs.js; do
       if [ -f "$src/$f" ]; then
         ${pkgs.rsync}/bin/rsync -a "$src/$f" "$dest/$f"
       fi
@@ -95,6 +108,9 @@ in
         DisableFirefoxAccounts = true;
         DontCheckDefaultBrowser = true;
         NoDefaultBookmarks = true;
+        FirefoxHome = {
+          TopSites = true;
+        };
 
         # The system resolver already uses DNS over TLS
         DNSOverHTTPS = {
@@ -134,15 +150,10 @@ in
         "ui.systemUsesDarkTheme" = 1;
         "browser.theme.content-theme" = 0;
         "browser.theme.toolbar-theme" = 0;
-        "browser.in-content.dark-mode" = true;
 
         # Session & Privacy
-        "privacy.clearOnShutdown.cookies" = false;
-        "privacy.clearOnShutdown.history" = false;
-        "privacy.clearOnShutdown.sessions" = false;
         "privacy.clearOnShutdown_v2.cookiesAndStorage" = false;
         "privacy.clearOnShutdown_v2.historyFormDataAndDownloads" = false;
-        "network.cookie.lifetimePolicy" = 0;
         "browser.sessionstore.resume_from_crash" = true;
         "browser.startup.page" = 3;
 
@@ -157,13 +168,11 @@ in
         "network.http.referer.XOriginTrimmingPolicy" = 2;
         "network.prefetch-next" = false;
         "network.dns.disablePrefetch" = true;
-        "network.predictor.enabled" = false;
 
         # Hardware & Wayland
         "webgl.disabled" = false;
         "librewolf.webgl.prompt" = false;
         "gfx.webrender.all" = true;
-        "media.ffmpeg.vaapi.enabled" = true;
         "widget.dmabuf.force-enabled" = true;
         "widget.use-xdg-desktop-portal.file-picker" = 1;
 
@@ -182,7 +191,6 @@ in
         "browser.search.suggest.enabled" = false;
         "browser.urlbar.suggest.quicksuggest.sponsored" = false;
         "browser.urlbar.suggest.quicksuggest.nonsponsored" = false;
-        "browser.newtabpage.activity-stream.feeds.topsites" = true;
         "browser.newtabpage.activity-stream.feeds.section.topstories" = false;
         "browser.newtabpage.activity-stream.showSponsored" = false;
         "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
@@ -392,14 +400,12 @@ in
 
           .tabbrowser-tab[visuallyselected] .tab-audio-button,
           .tabbrowser-tab[visuallyselected] .tab-icon-overlay {
-            --my-fill: ${c.bg} !important;
             fill: ${c.bg} !important;
             color: ${c.bg} !important;
           }
 
           .tabbrowser-tab[visuallyselected] .tab-audio-button:hover,
           .tabbrowser-tab[visuallyselected] .tab-icon-overlay:hover {
-            --my-fill: ${c.bg} !important;
             fill: ${c.bg} !important;
           }
 
@@ -410,10 +416,10 @@ in
           .tabbrowser-tab::after,
           .tabbrowser-tab::before {
             display: none !important;
-          }      
+          }
 
           /* urlbar */
-          #urlbar-background {
+          .urlbar-background {
             background-color: ${c.bg} !important;
             border: 1px solid ${c.fg} !important;
             border-radius: 0px !important;
@@ -486,10 +492,6 @@ in
             color: ${c.bg} !important;
           }
 
-          .urlbarView-results {
-            padding-bottom: 2px !important;
-          }
-
           /* buttons */
           toolbar .toolbarbutton-1:hover > .toolbarbutton-icon,
           toolbar .toolbarbutton-1:hover > .toolbarbutton-text,
@@ -526,7 +528,7 @@ in
           menu[_moz-menuactive="true"] {
             background-color: ${c.fg} !important;
             color: ${c.bg} !important;
-          }        
+          }
 
           menuseparator {
             border-color: ${c.dim} !important;
@@ -756,10 +758,6 @@ in
       timers.librewolf-backup = {
         Unit = {
           Description = "Daily LibreWolf bookmarks and extension settings backup";
-          ConditionPathIsDirectory = [
-            (builtins.dirOf cfg.directory)
-            "%h/.librewolf/default"
-          ];
         };
         Timer = {
           OnCalendar = "daily";

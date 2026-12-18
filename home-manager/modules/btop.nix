@@ -6,6 +6,7 @@ in
 {
   programs.btop = {
     enable = true;
+    package = null;
 
     settings = {
       color_theme = "monosquare";

@@ -24,17 +24,15 @@
 
     # System Tools
     baobab
-
-    # Themes
-    adw-gtk3
-    adwaita-qt
-    adwaita-qt6
   ];
 
   # Themes
   gtk = {
     enable = true;
-    theme.name = "adw-gtk3-dark";
+    theme = {
+      name = "adw-gtk3-dark";
+      package = pkgs.adw-gtk3;
+    };
   };
   qt = {
     enable = true;

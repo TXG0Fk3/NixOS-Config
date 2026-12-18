@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "Mibea";
     repo = "Hatter";
-    rev = "V4.3";
+    tag = "V${finalAttrs.version}";
     hash = "sha256-bUGTMS2sblW91oEKOKmXBrgAvRlMF/IIK5F8sN3Kl0I=";
   };
 
