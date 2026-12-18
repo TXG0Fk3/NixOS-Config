@@ -25,13 +25,12 @@ let
     set -euo pipefail
 
     if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
-      cat <<'EOF'
-    Usage: gs [fsr] [vrr] [FPS] [--] <command...>
-      gs %command%           1080p fullscreen + cursor grab
-      gs fsr %command%       900p -> 1080p FSR1 upscale
-      gs 60 %command%        1080p + 60 FPS cap + VRR
-      gs fsr 60 %command%    Combine presets
-    EOF
+      printf '%s\n' \
+        'Usage: gs [fsr] [vrr] [FPS] [--] <command...>' \
+        '  gs %command%           1080p fullscreen + cursor grab' \
+        '  gs fsr %command%       900p -> 1080p FSR1 upscale' \
+        '  gs 60 %command%        1080p + 60 FPS cap + VRR' \
+        '  gs fsr 60 %command%    Combine presets'
       exit 0
     fi
 

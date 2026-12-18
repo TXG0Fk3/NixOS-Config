@@ -24,6 +24,18 @@ let
     root = ./.;
     fileset = fileset.fileFilter (file: file.hasExt "lua") ./.;
   };
+
+  pySrc = fileset.toSource {
+    root = ./.;
+    fileset = fileset.fileFilter (file: file.hasExt "py") ./.;
+  };
+
+  lyAnimLua =
+    (import ./system/modules/ui/ly.nix {
+      inherit pkgs;
+      inherit (pkgs) lib;
+      colors = import ./colors.nix;
+    }).services.displayManager.ly.settings.lua_animation_file;
 in
 {
   format-check =
@@ -69,6 +81,30 @@ in
         while IFS= read -r -d "" file; do
           luac -p "$file"
         done < <(find "$src" -type f -name '*.lua' -print0)
+        touch "$out"
+      '';
+
+  ly-lua-check =
+    pkgs.runCommand "ly-lua-check"
+      {
+        nativeBuildInputs = [ pkgs.luajit ];
+      }
+      ''
+        luajit -bl "${lyAnimLua}" /dev/null
+        touch "$out"
+      '';
+
+  python-check =
+    pkgs.runCommand "python-check"
+      {
+        nativeBuildInputs = [ pkgs.python3 ];
+        src = pySrc;
+      }
+      ''
+        export PYTHONPYCACHEPREFIX="$TMPDIR/pycache"
+        while IFS= read -r -d "" file; do
+          python3 -m py_compile "$file"
+        done < <(find "$src" -type f -name '*.py' -print0)
         touch "$out"
       '';
 }

@@ -11,9 +11,7 @@ in
       palette = "mono";
       add_newline = false;
 
-      format = ''
-        $os$username$hostname$directory$git_branch$git_status$nix_shell$cmd_duration$line_break$character
-      '';
+      format = "$os$username$hostname$directory$git_branch$git_status$nix_shell$cmd_duration$line_break$character";
 
       os = {
         disabled = false;

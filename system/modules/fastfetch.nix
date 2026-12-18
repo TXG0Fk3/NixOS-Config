@@ -44,7 +44,7 @@ let
       }
       {
         type = "uptime";
-        format = "{2}h {3}m";
+        format = "{?days}{days}d {?}{hours}h {minutes}m";
         key = " UP ";
       }
       {

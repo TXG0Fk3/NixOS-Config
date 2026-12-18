@@ -37,7 +37,7 @@
 
       ${lib.getExe pkgs.nix-your-shell} zsh | source /dev/stdin
 
-      fastfetch -c minimal
+      ${lib.getExe pkgs.fastfetch} -c minimal
     '';
     shellAliases = {
       ngc = "nh clean all";

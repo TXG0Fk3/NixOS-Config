@@ -3,7 +3,7 @@
   bg = "#000000";
   fg = "#ffffff";
   dim = "#595959";
-  accent = "#00FEFF";
+  accent = "#00feff";
 
   # grays
   mid = "#999999";
