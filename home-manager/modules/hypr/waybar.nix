@@ -318,25 +318,25 @@ in
           format = "{:%d/%m/%Y  %H:%M}";
           on-click = "${pkgs.dunst}/bin/dunstctl set-paused toggle && ${pkgs.procps}/bin/pkill -RTMIN+8 waybar";
           on-click-middle = "hyprsunset-toggle";
-          tooltip-format = "<tt><small>{calendar}</small></tt>";
+          tooltip-format = "<span color='${c.fg}'><b>{:%A, %d %B %Y}</b></span>\n<tt>{calendar}</tt>";
           calendar = {
-            mode = "year";
+            mode = "month";
             mode-mon-col = 3;
             weeks-pos = "right";
             on-scroll = 1;
             format = {
               months = "<span color='${c.fg}'><b>{}</b></span>";
-              days = "<span color='${c.fg}'><b>{}</b></span>";
-              weeks = "<span color='${c.fg}'><b>W{}</b></span>";
-              weekdays = "<span color='${c.fg}'><b>{}</b></span>";
-              today = "<span color='${c.accent}'><b><u>{}</u></b></span>";
+              days = "<span color='${c.mid}'>{}</span>";
+              weeks = "<span color='${c.dim}'><b>W{}</b></span>";
+              weekdays = "<span color='${c.accent}'><b>{}</b></span>";
+              today = "<span bgcolor='${c.accent}' color='${c.bg}'><b>{}</b></span>";
             };
           };
 
           actions = {
             on-click-right = "mode";
-            on-scroll-up = "shift_down";
-            on-scroll-down = "shift_up";
+            on-scroll-up = "shift_up";
+            on-scroll-down = "shift_down";
           };
         };
       }
