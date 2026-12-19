@@ -706,12 +706,6 @@ in
           color: ${c.dim};
       }
 
-      box:hover > #custom-mic-privacy {
-          background-color: ${c.fg};
-          color: ${c.bg};
-          border-color: ${c.fg};
-      }
-
       #custom-app-mute {
           background-color: ${c.bg};
           font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", monospace;
@@ -720,12 +714,6 @@ in
           margin-left: 6px;
           border: 1px solid ${c.yellow};
           color: ${c.yellow};
-      }
-
-      box:hover > #custom-app-mute {
-          background-color: ${c.fg};
-          color: ${c.bg};
-          border-color: ${c.fg};
       }
 
       #wireplumber.muted {
@@ -798,14 +786,17 @@ in
       }
 
       tooltip {
-          background-color: ${c.bg};
-          color: ${c.fg};
-          border: 1px solid ${c.fg};
-          padding: 4px 8px;
+          background-color: transparent;
+          border: none;
+          padding: 0;
       }
 
       tooltip label {
+          background-color: ${c.bg};
           color: ${c.fg};
+          border: 1px solid ${c.fg};
+          padding: 8px 12px;
+          margin: 0 -4px;
       }
 
       menu {
@@ -890,6 +881,8 @@ in
       /* Waybar 0.16 puts hover on the wrapper, not the named label: https://github.com/Alexays/Waybar/issues/5459 */
       box:hover > #custom-nixos,
       box:hover > #custom-focus,
+      box:hover > #custom-mic-privacy,
+      box:hover > #custom-app-mute,
       box:hover > #custom-cpu,
       box:hover > #custom-gpu,
       box:hover > #custom-vram,
@@ -897,6 +890,7 @@ in
       box:hover > #custom-hydra {
           background-color: ${c.fg};
           color: ${c.bg};
+          border-color: ${c.fg};
       }
 
       #memory:hover {
