@@ -81,7 +81,6 @@ let
     # CPU
     "cpu_stats"
     "cpu_temp"
-    "cpu_power"
     "cpu_mhz"
 
     # Memory
