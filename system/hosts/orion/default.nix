@@ -229,7 +229,7 @@
           power_cap = 120.0; # W
           performance_level = "manual";
           max_core_clock = 2700; # MHz
-          max_memory_clock = 950; # MHz (1900 MHz effective)
+          max_memory_clock = 875; # MHz (1750 MHz effective, stock)
           voltage_offset = -40; # mV
           power_profile_mode_index = 1; # 3D_FULL_SCREEN
         };
