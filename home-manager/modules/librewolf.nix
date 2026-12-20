@@ -214,6 +214,8 @@ in
             "Home Manager"
             "GitHub"
             "Arch Wiki"
+            "Gemini"
+            "Grok"
           ];
 
           engines = {
@@ -307,6 +309,37 @@ in
                 }
               ];
               definedAliases = [ "@arch" ];
+            };
+
+            # Requires a Violentmonkey userscript to read ?prompt= and submit it in Gemini
+            "Gemini" = {
+              urls = [
+                {
+                  template = "https://gemini.google.com/app";
+                  params = [
+                    {
+                      name = "prompt";
+                      value = "{searchTerms}";
+                    }
+                  ];
+                }
+              ];
+              definedAliases = [ "@ai" ];
+            };
+
+            "Grok" = {
+              urls = [
+                {
+                  template = "https://grok.com/";
+                  params = [
+                    {
+                      name = "q";
+                      value = "{searchTerms}";
+                    }
+                  ];
+                }
+              ];
+              definedAliases = [ "@grok" ];
             };
           };
         };
