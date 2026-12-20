@@ -112,12 +112,13 @@ let
 
     if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
       printf '%s\n' \
-        'Usage: fsr4 [ind] [rdna2|lite] [opti] [--] <command...>' \
+        'Usage: fsr4 [ind] [rdna2|lite] [opti] [mlfg] [--] <command...>' \
         '  fsr4 %command%          Enable PROTON_FSR4_UPGRADE=1 + int8 model' \
         '  fsr4 ind %command%      Also show on-screen FSR4 indicator' \
         '  fsr4 rdna2 %command%    Use int8_rdna2 model (requires FSR4 >= 4.1.2)' \
         '  fsr4 lite %command%     Use int8_lite model (requires FSR4 >= 4.1.2)' \
-        '  fsr4 opti %command%     Also enable PROTON_USE_OPTISCALER=1'
+        '  fsr4 opti %command%     Also enable PROTON_USE_OPTISCALER=1' \
+        '  fsr4 mlfg %command%     Also enable PROTON_MLFG_UPGRADE=1'
       exit 0
     fi
 
@@ -140,6 +141,10 @@ let
           ;;
         opti)
           export PROTON_USE_OPTISCALER=1
+          shift
+          ;;
+        mlfg)
+          export PROTON_MLFG_UPGRADE=1
           shift
           ;;
         --)
