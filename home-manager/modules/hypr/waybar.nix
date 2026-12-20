@@ -164,8 +164,11 @@ in
           format-wifi = "Down: {bandwidthDownBits} | Up: {bandwidthUpBits}";
           format-ethernet = "Down: {bandwidthDownBits} | Up: {bandwidthUpBits}";
           format-disconnected = "OFFLINE";
+          tooltip-format-ethernet = "{ifname}: {ipaddr}/{cidr}\nGateway: {gwaddr}";
+          tooltip-format-wifi = "{essid} ({signalStrength}%)\n{ifname}: {ipaddr}/{cidr}\nGateway: {gwaddr}";
+          tooltip-format-disconnected = "Disconnected";
           interval = 2;
-          tooltip = false;
+          tooltip = true;
           on-click = floatTerm "wifitui" 720 520;
         };
 
@@ -190,7 +193,8 @@ in
             paused = "󰏤";
           };
           max-length = 30;
-          tooltip = false;
+          tooltip = true;
+          tooltip-format = "{player}: {title} - {artist}";
         };
 
         tray = {
@@ -265,7 +269,8 @@ in
         wireplumber = {
           format = "VOL {volume}%";
           format-muted = "MUTED";
-          tooltip = false;
+          tooltip = true;
+          tooltip-format = "{node_name}";
           scroll-step = 5;
           on-click = "${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
           on-click-right = floatTerm "wiremix" 1000 600;
