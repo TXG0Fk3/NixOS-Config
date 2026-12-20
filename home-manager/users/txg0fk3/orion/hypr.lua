@@ -39,6 +39,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name  = "clocks",
+    match = { class = "org.gnome.clocks" },
+
+    size  = {640, 640},
+    float = true,
+})
+
+hl.window_rule({
     name  = "file-roller",
     match = { class = "org.gnome.FileRoller" },
 
