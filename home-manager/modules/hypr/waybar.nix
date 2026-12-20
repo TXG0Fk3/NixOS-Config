@@ -465,13 +465,21 @@ in
             [ -r "$d/mem_info_vram_used" ] && [ -r "$d/mem_info_vram_total" ] || continue
             used=$(<"$d/mem_info_vram_used")
             total=$(<"$d/mem_info_vram_total")
-            echo "VRAM $(( used / 1048576 ))/$(( total / 1048576 )) MB"
+            gtt="GTT: N/A"
+            if [ -r "$d/mem_info_gtt_used" ] && [ -r "$d/mem_info_gtt_total" ]; then
+              g_used=$(<"$d/mem_info_gtt_used")
+              g_total=$(<"$d/mem_info_gtt_total")
+              gtt="GTT: $(( g_used / 1048576 ))/$(( g_total / 1048576 )) MB"
+            fi
+            printf '{"text":"VRAM %s/%s MB","tooltip":"%s"}\n' \
+              "$(( used / 1048576 ))" "$(( total / 1048576 ))" "$gtt"
             exit 0
           done
-          echo "VRAM N/A"
+          echo '{"text":"VRAM N/A","tooltip":"GTT: N/A"}'
         '';
+        return-type = "json";
         interval = 2;
-        tooltip = false;
+        tooltip = true;
         on-click = floatTerm "btop" 1000 600;
       };
 
