@@ -15,7 +15,7 @@
     ./systemd.nix
     ./eac
     system-modules
-    (system-modules + "/gaming.nix")
+    (system-modules + "/gaming")
     (system-modules + "/keyd.nix")
     (system-modules + "/ui/hypr.nix")
     inputs.lanzaboote.nixosModules.lanzaboote
@@ -33,6 +33,7 @@
       "vt.global_cursor_default=0"
       "nvme_core.io_timeout=60"
       "nvme_core.shutdown_timeout=15"
+      "zswap.enabled=0"
     ];
     loader = {
       timeout = 3;
@@ -186,13 +187,6 @@
   # KDE Connect
   programs.kdeconnect.enable = true;
 
-  # GameMode (RX 6600 on /sys/class/drm/card1)
-  programs.gamemode.settings.gpu = {
-    apply_gpu_optimisations = "accept-responsibility";
-    gpu_device = 1;
-    amd_performance_level = "high";
-  };
-
   # Virtualisation
   virtualisation = {
     spiceUSBRedirection.enable = true;
@@ -219,7 +213,30 @@
       rulesProvider = pkgs.ananicy-rules-cachyos;
     };
     irqbalance.enable = true;
-    lact.enable = true;
+    lact = {
+      enable = true;
+      settings = {
+        version = 7;
+        daemon = {
+          log_level = "info";
+          admin_group = "wheel";
+          disable_clocks_cleanup = false;
+        };
+        apply_settings_timer = 5;
+        gpus."1002:73FF-1043:05D5-0000:03:00.0" = {
+          # RX 6600
+          fan_control_enabled = false;
+          power_cap = 120.0; # W
+          performance_level = "manual";
+          max_core_clock = 2700; # MHz
+          max_memory_clock = 950; # MHz (1900 MHz effective)
+          voltage_offset = -40; # mV
+          power_profile_mode_index = 1; # 3D_FULL_SCREEN
+        };
+        current_profile = null;
+        auto_switch_profiles = false;
+      };
+    };
     tailscale = {
       enable = true;
       extraSetFlags = [ "--operator=TXG0Fk3" ];
