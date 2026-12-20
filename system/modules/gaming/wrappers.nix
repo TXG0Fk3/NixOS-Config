@@ -1,18 +1,18 @@
 { pkgs }:
 
 let
-  # Convenient Gamescope wrapper for Steam launch options (e.g. `gs %command%`, `gs fsr 720 vrr %command%`)
+  # Convenient Gamescope wrapper for Steam launch options (e.g. `gs %command%`, `gs --fsr 720 --vrr %command%`)
   gs = pkgs.writeShellScriptBin "gs" ''
     set -euo pipefail
 
     if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
       printf '%s\n' \
-        'Usage: gs [fsr [HEIGHT|HEIGHTp]] [vrr] [--] <command...>' \
-        '  gs %command%               1080p fullscreen + cursor grab' \
-        '  gs fsr %command%           900p -> 1080p FSR1 upscale' \
-        '  gs fsr 720 %command%       720p (16:9) -> 1080p FSR1 upscale' \
-        '  gs vrr %command%           1080p fullscreen + VRR' \
-        '  gs fsr 720 vrr %command%   Combine presets'
+        'Usage: gs [-f|--fsr [HEIGHT|HEIGHTp]] [-v|--vrr] [--] <command...>' \
+        '  gs %command%                 1080p fullscreen + cursor grab' \
+        '  gs --fsr %command%           900p -> 1080p FSR1 upscale' \
+        '  gs --fsr 720 %command%       720p (16:9) -> 1080p FSR1 upscale' \
+        '  gs --vrr %command%           1080p fullscreen + VRR' \
+        '  gs --fsr 720 --vrr %command% Combine flags'
       exit 0
     fi
 
@@ -23,35 +23,30 @@ let
 
     while [ "$#" -gt 0 ]; do
       case "$1" in
-        fsr)
+        -f|--fsr)
           use_fsr=1
           shift
+          if [ "$#" -gt 0 ]; then
+            if [[ "$1" =~ ^([0-9]+)p$ ]] && [ "''${BASH_REMATCH[1]}" -gt 0 ] && [ "''${BASH_REMATCH[1]}" -le 1080 ]; then
+              fsr_h="''${BASH_REMATCH[1]}"
+              shift
+            elif [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -ge 360 ] && [ "$1" -le 1080 ]; then
+              fsr_h="$1"
+              shift
+            fi
+          fi
           ;;
-        vrr)
+        -v|--vrr)
           use_vrr=1
           shift
-          ;;
-        [0-9]*p)
-          h="''${1%p}"
-          if [[ "$h" =~ ^[0-9]+$ ]] && [ "$h" -gt 0 ] && [ "$h" -le 1080 ]; then
-            use_fsr=1
-            fsr_h="$h"
-            shift
-          else
-            break
-          fi
-          ;;
-        [0-9]*)
-          if [ "$use_fsr" -eq 1 ] && [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -ge 360 ] && [ "$1" -le 1080 ]; then
-            fsr_h="$1"
-            shift
-          else
-            break
-          fi
           ;;
         --)
           shift
           break
+          ;;
+        -*)
+          echo "gs: unknown option: $1" >&2
+          exit 1
           ;;
         *)
           break
@@ -106,19 +101,19 @@ let
     exec "$mangohud_bin" "$@"
   '';
 
-  # Convenient FSR 4 INT8 wrapper for Steam launch options (e.g. `fsr4 %command%`, `fsr4 ind %command%`)
+  # Convenient FSR 4 INT8 wrapper for Steam launch options (e.g. `fsr4 %command%`, `fsr4 --rdna2 --mlfg %command%`)
   fsr4 = pkgs.writeShellScriptBin "fsr4" ''
     set -euo pipefail
 
     if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
       printf '%s\n' \
-        'Usage: fsr4 [ind] [rdna2|lite] [opti] [mlfg] [--] <command...>' \
-        '  fsr4 %command%          Enable PROTON_FSR4_UPGRADE=1 + int8 model' \
-        '  fsr4 ind %command%      Also show on-screen FSR4 indicator' \
-        '  fsr4 rdna2 %command%    Use int8_rdna2 model (requires FSR4 >= 4.1.2)' \
-        '  fsr4 lite %command%     Use int8_lite model (requires FSR4 >= 4.1.2)' \
-        '  fsr4 opti %command%     Also enable PROTON_USE_OPTISCALER=1' \
-        '  fsr4 mlfg %command%     Also enable PROTON_MLFG_UPGRADE=1'
+        'Usage: fsr4 [-i|--ind] [-r|--rdna2 | -l|--lite] [-o|--opti] [-m|--mlfg] [--] <command...>' \
+        '  fsr4 %command%            Enable PROTON_FSR4_UPGRADE=1 + int8 model' \
+        '  fsr4 --ind %command%      Also show on-screen FSR4 indicator' \
+        '  fsr4 --rdna2 %command%    Use int8_rdna2 model (requires FSR4 >= 4.1.2)' \
+        '  fsr4 --lite %command%     Use int8_lite model (requires FSR4 >= 4.1.2)' \
+        '  fsr4 --opti %command%     Also enable PROTON_USE_OPTISCALER=1' \
+        '  fsr4 --mlfg %command%     Also enable PROTON_MLFG_UPGRADE=1'
       exit 0
     fi
 
@@ -127,29 +122,33 @@ let
 
     while [ "$#" -gt 0 ]; do
       case "$1" in
-        ind)
+        -i|--ind)
           export PROTON_FSR4_INDICATOR=1
           shift
           ;;
-        rdna2)
+        -r|--rdna2)
           export PROTON_FSR4_MODEL=int8_rdna2
           shift
           ;;
-        lite)
+        -l|--lite)
           export PROTON_FSR4_MODEL=int8_lite
           shift
           ;;
-        opti)
+        -o|--opti)
           export PROTON_USE_OPTISCALER=1
           shift
           ;;
-        mlfg)
+        -m|--mlfg)
           export PROTON_MLFG_UPGRADE=1
           shift
           ;;
         --)
           shift
           break
+          ;;
+        -*)
+          echo "fsr4: unknown option: $1" >&2
+          exit 1
           ;;
         *)
           break
@@ -161,18 +160,18 @@ let
     exec "$@"
   '';
 
-  # Convenient VRAM cap wrapper for Steam launch options (e.g. `vramcap %command%`, `vramcap 6656 nodxr %command%`)
+  # Convenient VRAM cap wrapper for Steam launch options (e.g. `vramcap %command%`, `vramcap 6 --nodxr %command%`)
   vramcap = pkgs.writeShellScriptBin "vramcap" ''
     set -euo pipefail
 
     if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
       printf '%s\n' \
-        'Usage: vramcap [SIZE] [nodxr] [--] <command...>' \
+        'Usage: vramcap [SIZE] [-n|--nodxr] [--] <command...>' \
         '  SIZE accepts GiB (e.g. 6, 6.5, 6G, 6.5GiB) or MiB (e.g. 6144, 6656M)' \
-        '  vramcap %command%             Report 6144 MiB (6 GiB) VRAM (Vulkan + DXVK)' \
-        '  vramcap 6.5 %command%         Report 6656 MiB (6.5 GiB) VRAM (Vulkan + DXVK)' \
-        '  vramcap 6G nodxr %command%    Report 6144 MiB VRAM + VKD3D_CONFIG=nodxr' \
-        '  vramcap 6656 %command%        Report 6656 MiB VRAM (Vulkan + DXVK)'
+        '  vramcap %command%               Report 6144 MiB (6 GiB) VRAM (Vulkan + DXVK)' \
+        '  vramcap 6.5 %command%           Report 6656 MiB (6.5 GiB) VRAM (Vulkan + DXVK)' \
+        '  vramcap 6 --nodxr %command%     Report 6144 MiB VRAM + VKD3D_CONFIG=nodxr' \
+        '  vramcap 6656 %command%          Report 6656 MiB VRAM (Vulkan + DXVK)'
       exit 0
     fi
 
@@ -181,13 +180,17 @@ let
 
     while [ "$#" -gt 0 ]; do
       case "$1" in
-        nodxr)
+        -n|--nodxr)
           use_nodxr=1
           shift
           ;;
         --)
           shift
           break
+          ;;
+        -*)
+          echo "vramcap: unknown option: $1" >&2
+          exit 1
           ;;
         *)
           lower="''${1,,}"
@@ -267,10 +270,112 @@ let
 
     exec "$@"
   '';
+
+  # Convenient LSFG-VK wrapper for Steam launch options (e.g. `lsfg %command%`, `lsfg 2 --perf --flow 0.8 %command%`)
+  # Auto-discovers lsfg-vk.dll across all Steam libraries via libraryfolders.vdf.
+  lsfg = pkgs.writeShellScriptBin "lsfg" ''
+    set -euo pipefail
+
+    if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
+      printf '%s\n' \
+        'Usage: lsfg [MULT] [-p|--perf] [-f|--flow SCALE] [--] <command...>' \
+        '  lsfg %command%                      2x frame generation (auto-discovers DLL)' \
+        '  lsfg 3 %command%                    3x frame generation' \
+        '  lsfg 2 --perf %command%             2x + performance mode' \
+        '  lsfg 2 --flow 0.8 %command%         2x + flow scale (0.25 to 1.0)'
+      exit 0
+    fi
+
+    mult=2
+    use_perf=0
+    flow_scale=""
+
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        -p|--perf)
+          use_perf=1
+          shift
+          ;;
+        -f|--flow)
+          if [ "$#" -lt 2 ]; then
+            echo "lsfg: missing value for $1" >&2
+            exit 1
+          fi
+          flow_scale="$2"
+          shift 2
+          ;;
+        --)
+          shift
+          break
+          ;;
+        -*)
+          echo "lsfg: unknown option: $1" >&2
+          exit 1
+          ;;
+        [0-9]*)
+          if [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -gt 1 ]; then
+            mult="$1"
+            shift
+          else
+            break
+          fi
+          ;;
+        *)
+          break
+          ;;
+      esac
+    done
+
+    [ "$#" -gt 0 ] || { echo "lsfg: missing command" >&2; exit 1; }
+
+    dll="''${LSFGVK_DLL_PATH:-}"
+    if [ -z "$dll" ]; then
+      libs=()
+      for vdf in "$HOME/.local/share/Steam/steamapps/libraryfolders.vdf" "$HOME/.steam/steam/steamapps/libraryfolders.vdf"; do
+        [ -r "$vdf" ] || continue
+        while IFS= read -r line; do
+          if [[ "$line" =~ \"path\"[[:space:]]+\"([^\"]+)\" ]]; then
+            libs+=("''${BASH_REMATCH[1]}")
+          fi
+        done < "$vdf"
+      done
+      libs+=("$HOME/.local/share/Steam" "$HOME/.steam/steam")
+
+      for lib in "''${libs[@]}"; do
+        for name in lsfg-vk.dll Lossless.dll; do
+          candidate="$lib/steamapps/common/Lossless Scaling/$name"
+          if [ -r "$candidate" ]; then
+            dll="$candidate"
+            break 2
+          fi
+        done
+      done
+    fi
+
+    if [ -n "$dll" ]; then
+      layer_dir="${pkgs.lsfg-vk}/share/vulkan/implicit_layer.d"
+      case ":''${VK_ADD_IMPLICIT_LAYER_PATH:-}:" in
+        *:"$layer_dir":*) ;;
+        *)
+          export VK_ADD_IMPLICIT_LAYER_PATH="''${VK_ADD_IMPLICIT_LAYER_PATH:+''${VK_ADD_IMPLICIT_LAYER_PATH}:}$layer_dir"
+          ;;
+      esac
+      export LSFGVK_ENV=1
+      export LSFGVK_DLL_PATH="$dll"
+      export LSFGVK_MULTIPLIER="$mult"
+      [ "$use_perf" -eq 1 ] && export LSFGVK_PERFORMANCE_MODE=1
+      [ -n "$flow_scale" ] && export LSFGVK_FLOW_SCALE="$flow_scale"
+    else
+      echo "lsfg: could not find lsfg-vk.dll in Steam libraries, launching without LSFG-VK" >&2
+    fi
+
+    exec "$@"
+  '';
 in
 [
   fps
   fsr4
   gs
+  lsfg
   vramcap
 ]

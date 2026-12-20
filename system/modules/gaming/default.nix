@@ -224,7 +224,7 @@ in
     '';
   };
 
-  # MangoHud, LSFG-VK & Gaming Tools
+  # MangoHud & Gaming Tools
   environment.systemPackages =
     with pkgs;
     [
@@ -234,8 +234,6 @@ in
           MANGOHUD = "1";
         };
       })
-      lsfg-vk
-      lsfg-vk-ui
       mangohud
       protonplus
       steam-run
