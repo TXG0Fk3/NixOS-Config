@@ -294,6 +294,7 @@ in
           signal = 10;
           tooltip = false;
           on-click = "focus-mode toggle";
+          on-click-middle = "focus-mode pause";
           on-click-right = "focus-mode next";
         };
 
@@ -775,6 +776,11 @@ in
       #custom-focus.break {
           color: ${c.green};
           border-color: ${c.green};
+      }
+
+      #custom-focus.paused {
+          color: ${c.yellow};
+          border-color: ${c.yellow};
       }
 
       #custom-hyprsunset,
