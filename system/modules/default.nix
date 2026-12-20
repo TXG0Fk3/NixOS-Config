@@ -35,8 +35,9 @@
   # Bootloader
   boot.loader.systemd-boot.configurationLimit = lib.mkDefault 5;
 
-  # Logs
+  # Logs & Coredumps
   services.journald.settings.Journal.SystemMaxUse = "500M";
+  systemd.coredump.settings.Coredump.MaxUse = "500M";
 
   # Locale and TimeZone
   time.timeZone = "America/Maceio";
