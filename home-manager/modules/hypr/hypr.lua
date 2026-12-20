@@ -289,6 +289,20 @@ hl.window_rule({
     no_focus = true,
 })
 
+-- xembedsniproxy maps a 32x32 XWayland helper window at (0,0) that shows up as a black square when waybar is stopped
+hl.window_rule({
+    name  = "hide-xembedsniproxy",
+    match = { class = "^xembedsniproxy$" },
+
+    float       = true,
+    no_focus    = true,
+    border_size = 0,
+    opacity     = 0,
+    no_blur     = true,
+    no_shadow   = true,
+    move        = { -100, -100 },
+})
+
 hl.window_rule({
     name  = "pip",
     match = { title = "^Picture-in-Picture$" },
