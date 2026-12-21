@@ -37,6 +37,17 @@
 
       ${lib.getExe pkgs.nix-your-shell} zsh | source /dev/stdin
 
+      pkgver() {
+        if [ -z "''${1:-}" ]; then
+          echo "usage: pkgver <name>" >&2
+          return 1
+        fi
+        nix-store -q --requisites /run/current-system/sw "/etc/profiles/per-user/$USER" 2>/dev/null \
+          | sed 's|^/nix/store/[^-]*-||' \
+          | grep -iF "$1" \
+          | sort -u
+      }
+
       ${lib.getExe pkgs.fastfetch} -c minimal
     '';
     shellAliases = {
