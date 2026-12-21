@@ -28,11 +28,15 @@
           e = "end";
           r = "pageup";
           f = "pagedown";
+          z = "C-left";
+          x = "C-right";
 
           h = "left";
           j = "down";
           k = "up";
           l = "right";
+          comma = "C-left";
+          dot = "C-right";
 
           # Editing
           u = "backspace";
