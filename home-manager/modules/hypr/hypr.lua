@@ -152,7 +152,6 @@ hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("screen-ocr"))
 hl.bind(mainMod .. " + CONTROL + O", hl.dsp.exec_cmd("screen-qr"))
 hl.bind(mainMod .. " + ALT + O", hl.dsp.exec_cmd("screen-translate"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("screen-translate --clip"))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + Y", hl.dsp.window.pin())
 hl.bind(mainMod .. " + O", hl.dsp.layout("togglesplit"))
 
@@ -175,10 +174,10 @@ hl.bind(mainMod .. " + CONTROL + U", hl.dsp.window.move({ out_of_group = true })
 hl.bind("SUPER + W", hl.dsp.exec_cmd("wallpaper-picker"))
 
 -- Screenshots
-hl.bind("PRINT", hl.dsp.exec_cmd("sh -c 'hyprshot -m output -z -o \"$(xdg-user-dir PICTURES)/Screenshots\"'"))
-hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd("sh -c 'hyprshot -m window -z -o \"$(xdg-user-dir PICTURES)/Screenshots\"'"))
-hl.bind("CONTROL + PRINT", hl.dsp.exec_cmd("sh -c 'hyprshot -m region -z -o \"$(xdg-user-dir PICTURES)/Screenshots\"'"))
-hl.bind("ALT + PRINT", hl.dsp.exec_cmd("screen-annotate"))
+hl.bind(mainMod .. " + A",           hl.dsp.exec_cmd("sh -c 'hyprshot -m output -z -o \"$(xdg-user-dir PICTURES)/Screenshots\"'"))
+hl.bind(mainMod .. " + SHIFT + A",   hl.dsp.exec_cmd("sh -c 'hyprshot -m window -z -o \"$(xdg-user-dir PICTURES)/Screenshots\"'"))
+hl.bind(mainMod .. " + CONTROL + A", hl.dsp.exec_cmd("sh -c 'hyprshot -m region -z -o \"$(xdg-user-dir PICTURES)/Screenshots\"'"))
+hl.bind(mainMod .. " + ALT + A",     hl.dsp.exec_cmd("screen-annotate"))
 
 -- Move focus
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
