@@ -216,6 +216,7 @@ in
             "Arch Wiki"
             "Gemini"
             "Grok"
+            "Dicio"
           ];
 
           engines = {
@@ -340,6 +341,11 @@ in
                 }
               ];
               definedAliases = [ "@grok" ];
+            };
+
+            "Dicio" = {
+              urls = [ { template = "https://www.dicio.com.br/{searchTerms}"; } ];
+              definedAliases = [ "@dicio" ];
             };
           };
         };
