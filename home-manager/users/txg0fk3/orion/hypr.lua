@@ -86,6 +86,13 @@ hl.window_rule({
     float = true,
 })
 
+hl.window_rule({
+    name  = "chats",
+    match = { class = "^(equibop|zapfast)$" },
+
+    workspace = "10 silent",
+})
+
 ---- KEYBINDINGS ----
 local secondaryOff = string.format(
     'hl.monitor({ output = \\"%s\\", disabled = true })',
