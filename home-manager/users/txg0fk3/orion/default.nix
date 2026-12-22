@@ -137,7 +137,7 @@
         ConditionEnvironment = "WAYLAND_DISPLAY";
       };
       Service = {
-        ExecStart = "${pkgs.equibop}/bin/equibop --start-minimized";
+        ExecStart = "${pkgs.equibop}/bin/equibop";
         Restart = "on-failure";
         RestartSec = "2s";
       };
@@ -151,6 +151,19 @@
       };
       Service = {
         ExecStart = "${pkgs.musicpresence}/bin/musicpresence";
+        Restart = "on-failure";
+        RestartSec = "2s";
+      };
+      Install.WantedBy = [ config.wayland.systemd.target ];
+    };
+    zapfast = {
+      Unit = {
+        After = [ config.wayland.systemd.target ];
+        PartOf = [ config.wayland.systemd.target ];
+        ConditionEnvironment = "WAYLAND_DISPLAY";
+      };
+      Service = {
+        ExecStart = "${pkgs.zapfast}/bin/zapfast";
         Restart = "on-failure";
         RestartSec = "2s";
       };
