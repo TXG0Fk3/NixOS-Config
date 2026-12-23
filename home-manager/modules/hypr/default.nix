@@ -94,6 +94,7 @@ in
       hyprsunset
       hyprsunsetToggle
 
+      bluetui
       wiremix
       wifitui
       playerctl

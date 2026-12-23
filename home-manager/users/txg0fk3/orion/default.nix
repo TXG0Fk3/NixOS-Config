@@ -73,7 +73,6 @@
       # Media & Utilities
       gnome-calculator
       gnome-clocks
-      bluetui
       eartag
       file-roller
       fragments
