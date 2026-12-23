@@ -68,6 +68,7 @@
 
       # Productivity / Knowledge
       gnome-feeds
+      (callPackage (home-modules + "/packages/markpad.nix") { })
 
       # Media & Utilities
       gnome-calculator

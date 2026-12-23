@@ -28,8 +28,6 @@ in
       ]
       // mkAssoc "Helix.desktop" [
         "text/plain"
-        "text/markdown"
-        "text/x-markdown"
         "text/csv"
         "text/tab-separated-values"
         "text/x-log"
@@ -126,6 +124,10 @@ in
         "application/x-xz"
         "application/zstd"
         "application/x-cd-image"
+      ]
+      // mkAssoc "Markpad.desktop" [
+        "text/markdown"
+        "text/x-markdown"
       ]
       // mkAssoc "de.haeckerfelix.Fragments.desktop" [
         "application/x-bittorrent"
