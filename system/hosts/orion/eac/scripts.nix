@@ -9,8 +9,6 @@
   eacCaCrt,
   eacCaDer,
   modDirVersion,
-  armAutologinBin ? null,
-  autologinTokenFile ? null,
 }:
 
 let
@@ -99,9 +97,6 @@ let
       bootnext_armed=0
       oneshot_armed=0
       rebooted=0
-      ${pkgs.lib.optionalString (armAutologinBin != null && autologinTokenFile != null) ''
-        autologin_armed=0
-      ''}
 
       rollback() {
         [ "$rebooted" -eq 1 ] && return 0
@@ -112,28 +107,8 @@ let
         if [ "$bootnext_armed" -eq 1 ]; then
           efibootmgr --quiet --delete-bootnext || true
         fi
-        ${pkgs.lib.optionalString (armAutologinBin != null && autologinTokenFile != null) ''
-          if [ "$autologin_armed" -eq 1 ]; then
-            rm -f "${autologinTokenFile}" || true
-          fi
-        ''}
       }
       trap rollback EXIT
-
-      ${pkgs.lib.optionalString (armAutologinBin != null) ''
-        if [ -n "''${PKEXEC_UID:-}" ]; then
-          rc=0
-          "${armAutologinBin}" --check-exclusive || rc=$?
-          if [ "$rc" -eq 2 ]; then
-            exit 1
-          fi
-          ${pkgs.lib.optionalString (autologinTokenFile != null) ''
-            if [ "$rc" -eq 0 ]; then
-              autologin_armed=1
-            fi
-          ''}
-        fi
-      ''}
 
       ensure_in_bootorder "$num"
       efibootmgr --quiet --bootnext "$num"
