@@ -130,9 +130,6 @@ in
       // mkAssoc "de.haeckerfelix.Fragments.desktop" [
         "application/x-bittorrent"
         "x-scheme-handler/magnet"
-      ]
-      // mkAssoc "md.obsidian.Obsidian.desktop" [
-        "x-scheme-handler/obsidian"
       ];
   };
 }

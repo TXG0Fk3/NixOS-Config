@@ -46,7 +46,6 @@
 
   # Shell Aliases
   programs.zsh.shellAliases = {
-    brain-sync = "cd ~/Brain && git add . && git commit -m \"🧠 Brain update: $(date +'%Y-%m-%d %H:%M')\" && git pull origin main --rebase && git push origin main";
     hydra = "kitten ssh admin@192.168.1.112";
     hydra-reboot = "ssh -t admin@192.168.1.112 sudo systemctl reboot";
     nfu = "nix flake update";
@@ -69,7 +68,6 @@
 
       # Productivity / Knowledge
       gnome-feeds
-      obsidian
 
       # Media & Utilities
       gnome-calculator
