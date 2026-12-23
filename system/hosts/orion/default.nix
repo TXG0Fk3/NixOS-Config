@@ -94,6 +94,8 @@
   # Network
   networking = {
     hostName = "Orion";
+    # Single home router; avoid background roam-scan spikes on rtw89 USB
+    wireless.iwd.settings.Scan.DisableRoamingScan = true;
     networkmanager = {
       enable = true;
       dns = lib.mkForce "none";
