@@ -241,11 +241,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797853988,
-        "narHash": "sha256-rCf2X4vDz+NEOJiBODZFoxdJyeNt1xedAxT6pQlfdOM=",
+        "lastModified": 1798060909,
+        "narHash": "sha256-MTf0jByUHJhHYu8cElxMoqbMRQLeafBVmZHe/EfMc2s=",
         "owner": "TXG0Fk3",
         "repo": "nix-cachyos-eac",
-        "rev": "581766dade076e7fca7ce5311dc81ccf983bff97",
+        "rev": "e57f222b7c37e99ee69929c9b395727991ab0c58",
         "type": "github"
       },
       "original": {
