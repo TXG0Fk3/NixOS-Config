@@ -100,7 +100,7 @@ in
       playerctl
       xdg-user-dirs
 
-      (callPackage (home-modules + "/packages/hatter-icon-theme.nix") { })
+      hatter-icon-theme
     ];
 
     # Themes

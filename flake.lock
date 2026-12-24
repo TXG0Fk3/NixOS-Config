@@ -310,6 +310,26 @@
         "type": "github"
       }
     },
+    "nixTXgs": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798152502,
+        "narHash": "sha256-XOBGgLJXoSwijXTcMjHR3OPWlD46VnBp0xBli0XbRWc=",
+        "owner": "TXG0Fk3",
+        "repo": "nixTXgs",
+        "rev": "cfee6e5f8784b2e6a6fb794b78e2c59153962fdc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "TXG0Fk3",
+        "repo": "nixTXgs",
+        "type": "github"
+      }
+    },
     "nixos-wsl": {
       "inputs": {
         "flake-compat": "flake-compat_3",
@@ -444,6 +464,7 @@
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nix-flatpak": "nix-flatpak",
         "nix-index-database": "nix-index-database",
+        "nixTXgs": "nixTXgs",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_4",
         "sops-nix": "sops-nix"

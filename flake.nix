@@ -35,6 +35,10 @@
     };
     artcraft.url = "github:TXG0Fk3/artcraft-nix";
     llm-agents.url = "github:numtide/llm-agents.nix";
+    nixTXgs = {
+      url = "github:TXG0Fk3/nixTXgs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -82,6 +86,7 @@
           inherit system;
           specialArgs = sysArgs;
           modules = [
+            { nixpkgs.overlays = [ inputs.nixTXgs.overlays.default ]; }
             host
           ]
           ++ modules
