@@ -88,7 +88,6 @@
       cryptomator
 
       # Remote Access
-      remmina
       rustdesk-flutter
       scrcpy
 
