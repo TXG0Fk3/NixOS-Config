@@ -3,6 +3,7 @@
   colors,
   pkgs,
   lib,
+  inputs,
   home-modules,
   ...
 }:
@@ -55,6 +56,7 @@ in
     ./qt.nix
     (home-modules + "/nautilus.nix")
     (home-modules + "/edged.nix")
+    inputs.nixTXgs.homeManagerModules.squaredrop
   ];
 
   options.hypr.primaryMonitor = lib.mkOption {
@@ -107,6 +109,23 @@ in
     # Themes
     home.sessionVariables = {
       ADW_DISABLE_PORTAL = "1";
+    };
+    programs.squaredrop = {
+      enable = true;
+      colors = {
+        inherit (colors)
+          bg
+          fg
+          dim
+          accent
+          mid
+          layer1
+          layer2
+          red
+          green
+          yellow
+          ;
+      };
     };
     gtk = {
       enable = true;

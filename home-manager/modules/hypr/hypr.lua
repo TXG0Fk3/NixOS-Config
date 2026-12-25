@@ -148,6 +148,8 @@ hl.bind(mainMod .. " + PERIOD", hl.dsp.exec_cmd("rofimoji --action type"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("clipboard-menu text"))
 hl.bind(mainMod .. " + CONTROL + V", hl.dsp.exec_cmd("clipboard-menu images"))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("clipboard-menu wipe"))
+hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd("squaredrop --toggle"))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("squaredrop --add-clipboard"))
 hl.bind(mainMod .. " + ALT + V", hl.dsp.exec_cmd("clip-qr"))
 hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd("clip-shrink"))
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
@@ -366,6 +368,18 @@ hl.window_rule({
     float        = true,
     center       = true,
     border_color = rgba(colors.accent),
+})
+
+hl.window_rule({
+    name            = "squaredrop",
+    match           = { class = "^dev\\.txg0fk3\\.Squaredrop$" },
+
+    size            = { 380, 480 },
+    move            = { "monitor_w-window_w-16", "monitor_h-window_h-16" },
+    float           = true,
+    pin             = true,
+    no_screen_share = true,
+    border_color    = rgba(colors.accent),
 })
 
 hl.window_rule({

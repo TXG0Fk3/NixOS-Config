@@ -34,6 +34,10 @@ let
             return "Screenshot window"
           elseif clean:find("hyprshot %-m region", 1, false) then
             return "Screenshot region"
+          elseif clean:find("squaredrop %-%-toggle", 1, false) then
+            return "Toggle drag-and-drop shelf"
+          elseif clean:find("squaredrop %-%-add%-clipboard", 1, false) then
+            return "Stage clipboard into shelf"
           end
           return clean
         end
