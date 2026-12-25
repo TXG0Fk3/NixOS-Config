@@ -100,6 +100,7 @@ in
       playerctl
       xdg-user-dirs
 
+      adwaita-icon-theme
       hatter-icon-theme
     ];
 
