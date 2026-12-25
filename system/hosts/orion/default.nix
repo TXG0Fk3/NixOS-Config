@@ -88,7 +88,7 @@
   zramSwap = {
     enable = true;
     memoryPercent = 100;
-    algorithm = "zstd";
+    algorithm = "lz4";
   };
 
   # Network
@@ -209,12 +209,6 @@
 
   # Services
   services = {
-    ananicy = {
-      enable = true;
-      package = pkgs.ananicy-cpp;
-      rulesProvider = pkgs.ananicy-rules-cachyos;
-    };
-    irqbalance.enable = true;
     lact = {
       enable = true;
       settings = {
@@ -245,6 +239,13 @@
     };
   };
   systemd = {
+    tmpfiles.rules = [
+      # Avoid global 2 MiB THP compaction stalls while enabling 64 KiB mTHP for TLB and ZRAM efficiency
+      "w /sys/kernel/mm/transparent_hugepage/enabled - - - - madvise"
+      "w /sys/kernel/mm/transparent_hugepage/hugepages-64kB/enabled - - - - always"
+      # Restore balanced EPP on amd-pstate-epp at boot and rebuild
+      "w /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference - - - - balance_performance"
+    ];
     services = {
       NetworkManager-wait-online.enable = false;
       libvirtd.wantedBy = lib.mkForce [ ];

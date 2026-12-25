@@ -371,11 +371,50 @@ let
 
     exec "$@"
   '';
+
+  # Convenient Proton native Wayland wrapper for Steam launch options (e.g. `pwl %command%`, `pwl --hdr %command%`)
+  pwl = pkgs.writeShellScriptBin "pwl" ''
+    set -euo pipefail
+
+    if [ "$#" -eq 0 ] || [ "''${1:-}" = "-h" ] || [ "''${1:-}" = "--help" ]; then
+      printf '%s\n' \
+        'Usage: pwl [-H|--hdr] [--] <command...>' \
+        '  pwl %command%         Enable PROTON_ENABLE_WAYLAND=1 (bypass XWayland)' \
+        '  pwl --hdr %command%   Also enable PROTON_ENABLE_HDR=1'
+      exit 0
+    fi
+
+    export PROTON_ENABLE_WAYLAND="''${PROTON_ENABLE_WAYLAND:-1}"
+
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        -H|--hdr)
+          export PROTON_ENABLE_HDR=1
+          shift
+          ;;
+        --)
+          shift
+          break
+          ;;
+        -*)
+          echo "pwl: unknown option: $1" >&2
+          exit 1
+          ;;
+        *)
+          break
+          ;;
+      esac
+    done
+
+    [ "$#" -gt 0 ] || { echo "pwl: missing command" >&2; exit 1; }
+    exec "$@"
+  '';
 in
 [
   fps
   fsr4
   gs
   lsfg
+  pwl
   vramcap
 ]

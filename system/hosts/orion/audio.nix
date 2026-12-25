@@ -11,7 +11,7 @@
       support32Bit = true;
     };
 
-    # Virtual microphone: WebRTC echo cancel -> DeepFilterNet -> RNNoise VAD -> voice-band gate -> RMS compressor
+    # Virtual microphone: WebRTC echo cancel -> RNNoise VAD -> voice-band gate -> RMS compressor
     extraConfig.pipewire."99-input-denoising" = {
       "context.modules" = [
         {
@@ -57,16 +57,6 @@
               nodes = [
                 {
                   type = "ladspa";
-                  name = "deep_filter";
-                  plugin = "${pkgs.deepfilternet}/lib/ladspa/libdeep_filter_ladspa.so";
-                  label = "deep_filter_mono";
-                  control = {
-                    "Attenuation Limit (dB)" = 100.0;
-                    "Post Filter Beta" = 0.02;
-                  };
-                }
-                {
-                  type = "ladspa";
                   name = "rnnoise_vad";
                   plugin = "${pkgs.rnnoise-plugin.ladspa}/lib/ladspa/librnnoise_ladspa.so";
                   label = "noise_suppressor_mono";
@@ -100,18 +90,14 @@
                     "RMS/peak" = 0.0;
                     "Attack time (ms)" = 10.0;
                     "Release time (ms)" = 150.0;
-                    "Threshold level (dB)" = -20.0;
-                    "Ratio (1:n)" = 3.5;
+                    "Threshold level (dB)" = -22.0;
+                    "Ratio (1:n)" = 4.0;
                     "Knee radius (dB)" = 5.0;
-                    "Makeup gain (dB)" = 6.0;
+                    "Makeup gain (dB)" = 8.0;
                   };
                 }
               ];
               links = [
-                {
-                  output = "deep_filter:Audio Out";
-                  input = "rnnoise_vad:Input";
-                }
                 {
                   output = "rnnoise_vad:Output";
                   input = "gate:Input";
@@ -137,6 +123,25 @@
           };
         }
       ];
+    };
+
+    extraConfig.pipewire."99-low-latency" = {
+      "context.properties" = {
+        "default.clock.rate" = 48000;
+        "default.clock.quantum" = 256;
+        "default.clock.min-quantum" = 64;
+        "default.clock.max-quantum" = 2048;
+      };
+    };
+
+    extraConfig.pipewire-pulse."99-low-latency" = {
+      "pulse.properties" = {
+        "pulse.min.req" = "256/48000";
+        "pulse.default.req" = "256/48000";
+        "pulse.max.req" = "2048/48000";
+        "pulse.min.quantum" = "256/48000";
+        "pulse.max.quantum" = "2048/48000";
+      };
     };
   };
 }

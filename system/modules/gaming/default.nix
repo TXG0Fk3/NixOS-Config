@@ -134,7 +134,8 @@ in
       general = {
         renice = 0;
         ioprio = "off";
-        desiredgov = "performance";
+        # Keep powersave on amd-pstate-epp so GameMode does not pin EPP to performance
+        desiredgov = "powersave";
       };
       filter.blacklist = [
         "EpicGamesLauncher"
@@ -219,7 +220,14 @@ in
           fi
         done < <(pgrep -u "$UID" -f 'SteamLaunch AppId=' 2>/dev/null || true)
 
-        sleep 2
+        log_file="$steam_dir/logs/console-linux.txt"
+        if [ -e "$log_file" ]; then
+          if inotifywait -qq -t 15 -e modify,move_self,delete_self "$log_file"; then
+            sleep 1
+          fi
+        else
+          sleep 10
+        fi
       done
     '';
   };
