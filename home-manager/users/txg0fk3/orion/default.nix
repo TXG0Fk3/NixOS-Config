@@ -88,6 +88,7 @@
       cryptomator
 
       # Remote Access
+      rustconn
       rustdesk-flutter
       scrcpy
 

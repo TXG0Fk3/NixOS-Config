@@ -317,11 +317,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798152502,
-        "narHash": "sha256-XOBGgLJXoSwijXTcMjHR3OPWlD46VnBp0xBli0XbRWc=",
+        "lastModified": 1798174041,
+        "narHash": "sha256-wwwKWriT+q/L215JRyu/A+PpHFRIY/G1tli6QEojqQk=",
         "owner": "TXG0Fk3",
         "repo": "nixTXgs",
-        "rev": "cfee6e5f8784b2e6a6fb794b78e2c59153962fdc",
+        "rev": "2cf7aaf33fc333574a56d9ec377ff5ea6383028a",
         "type": "github"
       },
       "original": {
