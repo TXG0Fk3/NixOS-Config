@@ -421,18 +421,3 @@ hl.layer_rule({
 
     no_screen_share = true,
 })
-
-local screenshare_count = 0
-hl.on("screenshare.state", function(active)
-    if active then
-        screenshare_count = screenshare_count + 1
-        if screenshare_count == 1 then
-            hl.exec_cmd('dunstify -a "screenshare-osd" -r 2593 -u normal -t 2500 "SCREEN SHARE" "LIVE"')
-        end
-    else
-        screenshare_count = math.max(0, screenshare_count - 1)
-        if screenshare_count == 0 then
-            hl.exec_cmd('dunstify -a "screenshare-osd" -r 2593 -u low -t 2000 "SCREEN SHARE" "ENDED"')
-        end
-    end
-end)
