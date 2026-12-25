@@ -121,6 +121,14 @@ hl.config({
         accel_profile = "flat",
         sensitivity = 0,
     },
+    cursor = {
+        zoom_factor = 1.0,
+        zoom_rigid = false,
+        zoom_detached_camera = false,
+    },
+    binds = {
+        scroll_event_delay = 0,
+    },
 })
 
 
@@ -204,8 +212,35 @@ hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Scroll through existing workspaces on current monitor with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "m+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "m-1" }))
+local ws_scroll_locked = false
+local function switch_workspace_debounced(dir)
+    if ws_scroll_locked then return end
+    ws_scroll_locked = true
+    hl.dispatch(hl.dsp.focus({ workspace = dir > 0 and "m+1" or "m-1" }))
+    hl.timer(function() ws_scroll_locked = false end, { timeout = 300, type = "oneshot" })
+end
+
+hl.bind(mainMod .. " + mouse_down", function() switch_workspace_debounced(1) end,  { description = "Workspace m+1" })
+hl.bind(mainMod .. " + mouse_up",   function() switch_workspace_debounced(-1) end, { description = "Workspace m-1" })
+
+-- Magnifier (cursor zoom)
+local function step_zoom(mult)
+    local cur = tonumber(hl.get_config("cursor.zoom_factor")) or 1.0
+    local next_z = cur * mult
+    if next_z < 1.08 then
+        next_z = 1.0
+    elseif next_z > 8.0 then
+        next_z = 8.0
+    end
+    hl.config({ cursor = { zoom_factor = next_z } })
+end
+
+hl.bind(mainMod .. " + ALT + mouse_up",   function() step_zoom(1.25) end,     { description = "Zoom in" })
+hl.bind(mainMod .. " + ALT + mouse_down", function() step_zoom(1 / 1.25) end, { description = "Zoom out" })
+hl.bind(mainMod .. " + ALT + mouse:274",  function() hl.config({ cursor = { zoom_factor = 1.0 } }) end, { description = "Reset zoom" })
+hl.bind(mainMod .. " + EQUAL",            function() step_zoom(1.25) end,     { repeating = true, description = "Zoom in" })
+hl.bind(mainMod .. " + MINUS",            function() step_zoom(1 / 1.25) end, { repeating = true, description = "Zoom out" })
+hl.bind(mainMod .. " + BackSpace",        function() hl.config({ cursor = { zoom_factor = 1.0 } }) end, { description = "Reset zoom" })
 hl.bind(mainMod .. " + Z",          hl.dsp.focus({ workspace = "m-1" }))
 hl.bind(mainMod .. " + X",          hl.dsp.focus({ workspace = "m+1" }))
 
@@ -366,10 +401,11 @@ hl.window_rule({
 })
 
 hl.layer_rule({
-    name    = "rofi",
-    match   = { namespace = "^rofi$" },
+    name            = "rofi",
+    match           = { namespace = "^rofi$" },
 
-    no_anim = true,
+    no_anim         = true,
+    no_screen_share = true,
 })
 
 hl.window_rule({
@@ -385,3 +421,18 @@ hl.layer_rule({
 
     no_screen_share = true,
 })
+
+local screenshare_count = 0
+hl.on("screenshare.state", function(active)
+    if active then
+        screenshare_count = screenshare_count + 1
+        if screenshare_count == 1 then
+            hl.exec_cmd('dunstify -a "screenshare-osd" -r 2593 -u normal -t 2500 "SCREEN SHARE" "LIVE"')
+        end
+    else
+        screenshare_count = math.max(0, screenshare_count - 1)
+        if screenshare_count == 0 then
+            hl.exec_cmd('dunstify -a "screenshare-osd" -r 2593 -u low -t 2000 "SCREEN SHARE" "ENDED"')
+        end
+    end
+end)

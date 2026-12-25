@@ -125,9 +125,10 @@ let
             fn()
             submap = nil
           end,
-          bind = function(combo, action)
+          bind = function(combo, action, opts)
             local tag = submap and ("[" .. submap .. "] ") or ""
-            binds[#binds + 1] = { combo = tag .. combo, action = tostring(action) }
+            local label = (type(opts) == "table" and (opts.description or opts.desc)) or tostring(action)
+            binds[#binds + 1] = { combo = tag .. combo, action = label }
           end,
         }, { __index = function() return function() end end })
 
