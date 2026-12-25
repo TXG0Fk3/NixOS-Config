@@ -34,6 +34,7 @@ in
       linux_display_server = "auto";
 
       scrollback_lines = 2000;
+      scrollbar = "never";
       wheel_scroll_min_lines = 1;
 
       enable_audio_bell = false;
