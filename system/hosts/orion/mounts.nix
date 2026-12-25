@@ -1,5 +1,26 @@
-{ ... }:
+{ pkgs, ... }:
 
+let
+  smartdNotify = pkgs.writeShellScript "smartd-dunst-notify" ''
+    user="TXG0Fk3"
+    uid=$(${pkgs.coreutils}/bin/id -u "$user" 2>/dev/null) || exit 0
+    bus="/run/user/$uid/bus"
+    [ -S "$bus" ] || exit 0
+
+    device="''${SMARTD_DEVICESTRING:-''${SMARTD_DEVICE:-disk}}"
+    message="''${SMARTD_MESSAGE:-SMART warning detected}"
+
+    # Send directly to the active Wayland session bus; critical + timeout 0 stays pinned
+    ${pkgs.util-linux}/bin/runuser -u "$user" -- \
+      ${pkgs.coreutils}/bin/env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
+      ${pkgs.dunst}/bin/dunstify \
+      -a "smartd-notify" \
+      -u critical \
+      -t 0 \
+      "DISK SMART ALERT ($device)" \
+      "$message" || true
+  '';
+in
 {
   # FileSystems
   fileSystems."/mnt/ssd" = {
@@ -31,6 +52,14 @@
     smartd = {
       enable = true;
       defaults.monitored = "-a -o on";
+      notifications = {
+        wall.enable = false;
+        mail = {
+          enable = true;
+          mailer = "${smartdNotify}";
+          recipient = "root";
+        };
+      };
     };
     udev.extraRules = ''
       # NVMe SSDs

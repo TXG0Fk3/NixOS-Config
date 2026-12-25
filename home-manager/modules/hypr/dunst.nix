@@ -381,6 +381,11 @@ in
         override_pause_level = 100;
       };
 
+      smartd_notify = {
+        appname = "smartd-notify";
+        override_pause_level = 100;
+      };
+
       media_osd = {
         appname = "media-osd";
         max_icon_size = 64;
