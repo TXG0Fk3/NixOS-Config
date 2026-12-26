@@ -243,7 +243,6 @@ in
         };
       })
       mangohud
-      protonplus
       steam-run
     ]
     ++ launchWrappers;

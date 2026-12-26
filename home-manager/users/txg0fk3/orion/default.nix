@@ -103,6 +103,10 @@
       opencode
     ]);
 
+  # Declarative Steam / Bottles Proton tool (from nixTXgs)
+  home.file.".local/share/Steam/compatibilitytools.d/Proton-CachyOS-v3".source =
+    "${pkgs.proton-cachyos-v3.steamcompattool}";
+
   # UI
   hypr = {
     primaryMonitor = "DP-1";
