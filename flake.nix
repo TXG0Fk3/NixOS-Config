@@ -97,6 +97,7 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 extraSpecialArgs = homeArgs;
+                sharedModules = [ inputs.nixTXgs.homeManagerModules.default ];
                 users.TXG0Fk3 = import homeUser;
               };
             }

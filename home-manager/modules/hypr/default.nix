@@ -56,7 +56,6 @@ in
     ./qt.nix
     (home-modules + "/nautilus.nix")
     (home-modules + "/edged.nix")
-    inputs.nixTXgs.homeManagerModules.squaredrop
   ];
 
   options.hypr.primaryMonitor = lib.mkOption {

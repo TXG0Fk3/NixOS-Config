@@ -104,8 +104,23 @@
     ]);
 
   # Declarative Steam / Bottles Proton tool (from nixTXgs)
-  home.file.".local/share/Steam/compatibilitytools.d/Proton-CachyOS-v3".source =
-    "${pkgs.proton-cachyos-v3.steamcompattool}";
+  home.file.".local/share/Steam/compatibilitytools.d/Proton-CachyOS-v3-LLVM".source =
+    "${pkgs.proton-cachyos-v3-llvm.steamcompattool}";
+
+  # Mocktail (Roblox runtime)
+  programs.mocktail = {
+    enable = true;
+    discordRpc = {
+      enable = true;
+      showPlaceName = true;
+      showElapsedTime = true;
+    };
+    settings = {
+      appearance.theme = "dark";
+      graphics.frame_rate_limit = 144;
+      performance.gamemode = true;
+    };
+  };
 
   # UI
   hypr = {
@@ -113,11 +128,6 @@
     secondaryMonitor = "HDMI-A-1";
     extraLuaConfig = ./hypr.lua;
   };
-
-  # Flatpaks
-  services.flatpak.packages = [
-    "org.vinegarhq.Sober"
-  ];
 
   # Git
   programs.git.includes = [
