@@ -1,4 +1,5 @@
 {
+  colors,
   lib,
   pkgs,
   ...
@@ -42,7 +43,27 @@
   # Locale and TimeZone
   time.timeZone = "America/Maceio";
   i18n.defaultLocale = "en_US.UTF-8";
-  console.keyMap = "us-acentos";
+  console = {
+    keyMap = "us-acentos";
+    colors = map (lib.removePrefix "#") [
+      colors.bg
+      colors.red
+      colors.green
+      colors.yellow
+      colors.blue
+      colors.pink
+      colors.accent
+      colors.fg
+      colors.dim
+      colors.red
+      colors.green
+      colors.yellow
+      colors.blue
+      colors.pink
+      colors.accent
+      colors.fg
+    ];
+  };
 
   # Root
   security = {
