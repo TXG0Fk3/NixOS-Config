@@ -91,9 +91,6 @@
       rustconn
       rustdesk-flutter
       scrcpy
-
-      # Games
-      mcpelauncher-ui-qt
     ])
     ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
       # AI Agents
@@ -119,6 +116,14 @@
       appearance.theme = "dark";
       graphics.frame_rate_limit = 144;
       performance.gamemode = true;
+    };
+  };
+
+  # BedrockOnLinux (Minecraft Bedrock GDK runtime)
+  programs.bedrock-on-linux = {
+    enable = true;
+    settings = {
+      custom_env = "MANGOHUD=1 LD_PRELOAD=${pkgs.gamemode.lib}/lib/libgamemode.so:${pkgs.gamemode.lib}/lib/libgamemodeauto.so.0";
     };
   };
 
