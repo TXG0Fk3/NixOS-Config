@@ -37,7 +37,7 @@ in
     systemd.services."podman-qbittorrent".unitConfig.RequiresMountsFor = [ cfg.storagePath ];
 
     virtualisation.oci-containers.containers.qbittorrent = {
-      image = "lscr.io/linuxserver/qbittorrent:5.3.1";
+      image = "lscr.io/linuxserver/qbittorrent:5.3.2";
       autoStart = true;
       environment = {
         PUID = toString config.users.users.${cfg.user}.uid;
