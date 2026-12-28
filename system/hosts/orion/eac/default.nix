@@ -32,7 +32,7 @@ let
       eacCaCrt
       eacCaDer
       ;
-    inherit (cachyos.linux-cachyos-eac) modDirVersion;
+    inherit (cachyos.linux-cachyos-eac-v3) modDirVersion;
   };
 
   # Isolated child NixOS configuration (uses CachyOS signed kernel without a Lanzaboote specialisation)
@@ -41,7 +41,7 @@ let
       {
         orion.eac.isChild = lib.mkForce true;
         boot = {
-          kernelPackages = lib.mkForce cachyos.linuxPackages-cachyos-eac;
+          kernelPackages = lib.mkForce cachyos.linuxPackages-cachyos-eac-v3;
           kernelParams = [
             "lockdown=integrity"
             "iommu.passthrough=0"
@@ -151,7 +151,7 @@ in
               }
 
               sync_file "${cachyos.systemd-boot-cachyos-signed}/systemd-bootx64.efi" "${eacLoaderDir}/systemd-bootx64.efi"
-              sync_file "${cachyos.linux-cachyos-eac}/bzImage" "${eacLoaderDir}/vmlinuz"
+              sync_file "${cachyos.linux-cachyos-eac-v3}/bzImage" "${eacLoaderDir}/vmlinuz"
               sync_file "${eacConfig.system.build.initialRamdisk}/${eacConfig.system.boot.loader.initrdFile}" "${eacLoaderDir}/initrd"
 
               tmp_entry="${eacEntryFile}.tmp"
