@@ -573,12 +573,6 @@ let
     dialog-host sheet {
       ${framed}
     }
-    /* align sidebar headerbar line with content pane (verified on RustConn; Nautilus overrides below) */
-    .sidebar-pane headerbar {
-      background-image: linear-gradient(to top, transparent 2px, ${c.fg} 2px, ${c.fg} 3px, transparent 3px);
-      box-shadow: none;
-      border-bottom: none;
-    }
   '';
 
   nautilus = ''
@@ -647,6 +641,13 @@ let
     }
   '';
 
+  rustconn = ''
+    /* align sidebar headerbar line with content pane */
+    .rustconn-wheel-hooked .sidebar-pane headerbar {
+      padding-bottom: 0;
+    }
+  '';
+
   common = lib.concatStrings [
     namedColors
     base
@@ -664,7 +665,7 @@ in
       extraConfig.gtk-decoration-layout = ":";
     };
     gtk4 = {
-      extraCss = common + gtk4Only + nautilus;
+      extraCss = common + gtk4Only + nautilus + rustconn;
       extraConfig.gtk-decoration-layout = ":";
     };
   };
