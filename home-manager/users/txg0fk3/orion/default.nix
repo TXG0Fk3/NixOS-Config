@@ -8,6 +8,21 @@
   ...
 }:
 
+let
+  # Temporary wrapper: nixpkgs zapfast 0.22.1 omits dbus from runtimeLibraries, breaking rfd portal file/folder pickers.
+  # Remove once the upstream nixpkgs PR is merged (tracked in NOTES.md).
+  zapfastWrapped = pkgs.symlinkJoin {
+    name = "zapfast-wrapped-${pkgs.zapfast.version}";
+    paths = [ pkgs.zapfast ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      rm "$out/bin/zapfast"
+      makeWrapper "${pkgs.zapfast}/bin/zapfast" "$out/bin/zapfast" \
+        --prefix LD_LIBRARY_PATH : "${pkgs.lib.makeLibraryPath [ pkgs.dbus.lib ]}"
+    '';
+    inherit (pkgs.zapfast) meta;
+  };
+in
 {
   imports = [
     ./gsr.nix
@@ -61,7 +76,7 @@
       # Network & Streaming & Sharing
       equibop
       fluxer-bin
-      zapfast
+      zapfastWrapped
       localsend
       proton-vpn
       cloudflared
@@ -180,7 +195,7 @@
         ConditionEnvironment = "WAYLAND_DISPLAY";
       };
       Service = {
-        ExecStart = "${pkgs.zapfast}/bin/zapfast";
+        ExecStart = "${zapfastWrapped}/bin/zapfast";
         Restart = "on-failure";
         RestartSec = "2s";
       };
