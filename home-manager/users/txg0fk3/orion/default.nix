@@ -101,6 +101,7 @@ in
       # System Tools
       baobab
       cryptomator
+      distroshelf
 
       # Remote Access
       rustconn
