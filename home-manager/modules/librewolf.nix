@@ -125,9 +125,8 @@ in
           "addon@darkreader.org" = addon "darkreader";
           "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = addon "violentmonkey";
           "{74145f27-f039-47ce-a470-a662b129930a}" = addon "clearurls";
-          "leechblockng@proginosko.com" = addon "leechblock-ng";
+          "curbox@curbox.app" = addon "curbox";
           "{e58d3966-3d76-4cd9-8552-1582fbc800c1}" = addon "buster-captcha-solver";
-          "myallychou@gmail.com" = addon "youtube-recommended-videos";
           "{6c00218c-707a-4977-84cf-36df1cef310f}" = addon "port-authority";
           "vpn@proton.ch" = addon "proton-vpn-firefox-extension";
           "{154cddeb-4c8b-4627-a478-c7e5b427ffdf}" = addon "popupoff";
