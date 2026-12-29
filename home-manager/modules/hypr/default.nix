@@ -48,6 +48,7 @@ in
     ./qr.nix
     ./shrink.nix
     ./satty.nix
+    ./autoclicker.nix
     ./focus.nix
     ./zen.nix
     ./rofi.nix

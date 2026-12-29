@@ -302,6 +302,7 @@ hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("volume-osd up"),   { locked = 
 hl.bind("CONTROL + ALT + M",     hl.dsp.exec_cmd("mic-osd"),         { locked = true })
 hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("mic-osd"),         { locked = true })
 hl.bind("CONTROL + ALT + F",     hl.dsp.exec_cmd("app-mute-osd"))
+hl.bind("CONTROL + ALT + C",     hl.dsp.exec_cmd("autoclicker"))
 
 
 
