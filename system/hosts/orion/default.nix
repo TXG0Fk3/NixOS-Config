@@ -75,6 +75,10 @@
       "net.ipv4.tcp_mtu_probing" = 1;
       "net.ipv4.tcp_slow_start_after_idle" = 0;
       "net.ipv4.tcp_wmem" = "4096 16384 16777216";
+      "net.ipv4.conf.all.accept_redirects" = 0;
+      "net.ipv4.conf.default.accept_redirects" = 0;
+      "net.ipv6.conf.all.accept_redirects" = 0;
+      "net.ipv6.conf.default.accept_redirects" = 0;
 
       # Kernel
       "kernel.nmi_watchdog" = 0;
