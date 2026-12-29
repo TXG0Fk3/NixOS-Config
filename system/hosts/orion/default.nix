@@ -146,6 +146,7 @@
       "networkmanager"
       "libvirtd"
       "gamemode"
+      "uinput"
     ];
   };
 
@@ -206,6 +207,14 @@
 
   # Services
   services = {
+    # Autoclicker (home-manager/modules/hypr/autoclicker.nix) only:
+    # grant uinput group read/write access solely to the physical mouse so the daemon
+    # can read/grab it without adding the user to the global input group (which would
+    # expose keyboards and other devices). extraRules runs after 73-seat-late.rules,
+    # so TAG+="uaccess" alone does not apply ACLs here.
+    udev.extraRules = ''
+      SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="a8a5", ATTRS{idProduct}=="2255", ENV{ID_INPUT_MOUSE}=="1", GROUP="uinput", MODE="0660"
+    '';
     lact = {
       enable = true;
       settings = {
