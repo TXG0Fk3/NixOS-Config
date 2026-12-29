@@ -187,6 +187,7 @@ PY
       if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
         kill -TERM "$pid" 2>/dev/null || true
         rm -f "$pid_file"
+        ${pkgs.procps}/bin/pkill -RTMIN+16 waybar 2>/dev/null || true
         ${pkgs.dunst}/bin/dunstify -a "autoclicker" -r 2596 -u low -t 1800 "AUTOCLICKER" "OFF"
         exit 0
       fi
@@ -203,7 +204,8 @@ PY
     sleep 0.15
     if kill -0 "$pid" 2>/dev/null; then
       printf '%s' "$pid" > "$pid_file"
-      ${pkgs.dunst}/bin/dunstify -a "autoclicker" -r 2596 -u normal -t 2000 "AUTOCLICKER" "ARMED (20 CPS, hold back + LMB/RMB)"
+      ${pkgs.procps}/bin/pkill -RTMIN+16 waybar 2>/dev/null || true
+      ${pkgs.dunst}/bin/dunstify -a "autoclicker" -r 2596 -u normal -t 2000 "AUTOCLICKER" "ARMED (hold back + LMB/RMB)"
     else
       ${pkgs.dunst}/bin/dunstify -a "autoclicker" -r 2596 -u critical -t 4000 "AUTOCLICKER" "Failed to start (check mouse permissions)"
       exit 1

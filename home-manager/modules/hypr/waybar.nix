@@ -70,6 +70,7 @@ in
           "hyprland/submap"
           "custom/eac"
           "custom/gamemode"
+          "custom/autoclicker"
         ];
         modules-center = [
           "hyprland/window"
@@ -102,6 +103,20 @@ in
           interval = "once";
           exec-if = "${pkgs.coreutils}/bin/uname -r | ${pkgs.gnugrep}/bin/grep -q -- '-cachyos-eac$'";
           exec = ''printf '{"text":"EAC","tooltip":"Booted into CachyOS EAC kernel (lockdown=integrity)"}\n' '';
+        };
+
+        "custom/autoclicker" = {
+          return-type = "json";
+          signal = 16;
+          exec = pkgs.writeShellScript "waybar-autoclicker" ''
+            pid_file="''${XDG_RUNTIME_DIR:-/tmp}/autoclicker.pid"
+            [ -f "$pid_file" ] || exit 0
+            pid=$(<"$pid_file")
+            if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+              printf '{"text":"AUTOCLICKER","tooltip":"Autoclicker armed (hold Back + LMB/RMB)\\nClick to disarm (CTRL+ALT+C)"}\n'
+            fi
+          '';
+          on-click = "autoclicker";
         };
 
         "custom/gamemode" = {
@@ -656,6 +671,19 @@ in
           border: 1px solid ${c.green};
           padding: 2px 10px;
           margin-right: 6px;
+      }
+
+      #custom-autoclicker {
+          background-color: ${c.bg};
+          color: ${c.yellow};
+          border: 1px solid ${c.yellow};
+          padding: 2px 10px;
+          margin-right: 6px;
+      }
+
+      #custom-autoclicker:hover {
+          background-color: ${c.yellow};
+          color: ${c.bg};
       }
 
       #custom-gamemode.gamescope-only {
