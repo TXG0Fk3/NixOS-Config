@@ -149,9 +149,6 @@
     ];
   };
 
-  # Flatpaks
-  services.flatpak.enable = true;
-
   # Environment & Packages
   environment = {
     sessionVariables = {

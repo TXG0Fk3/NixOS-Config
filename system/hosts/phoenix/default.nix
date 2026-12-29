@@ -74,8 +74,5 @@
     nrb = "nh os boot";
   };
 
-  # Flatpaks
-  services.flatpak.enable = true;
-
   system.stateVersion = "26.11";
 }

@@ -7,7 +7,6 @@
 {
   imports = [
     ./common.nix
-    (home-modules + "/flatpak.nix")
   ];
 
   # User Packages
