@@ -1,7 +1,7 @@
 { config, pkgs, ... }:
 
 let
-  discordEacRpc = pkgs.writers.writePython3 "discord-eac-rpc" { } ''
+  discordCustomRpc = pkgs.writers.writePython3 "discord-custom-rpc" { } ''
     import json
     import os
     import select
@@ -86,9 +86,9 @@ let
   '';
 in
 {
-  systemd.user.services.discord-eac-rpc = {
+  systemd.user.services.discord-custom-rpc = {
     Unit = {
-      Description = "Discord IPC presence bridge for EAC games";
+      Description = "Custom Discord IPC presence bridge for games";
       After = [
         "equibop.service"
         config.wayland.systemd.target
@@ -97,7 +97,7 @@ in
       ConditionEnvironment = "WAYLAND_DISPLAY";
     };
     Service = {
-      ExecStart = "${discordEacRpc}";
+      ExecStart = "${discordCustomRpc}";
       Restart = "on-failure";
       RestartSec = "5s";
     };
