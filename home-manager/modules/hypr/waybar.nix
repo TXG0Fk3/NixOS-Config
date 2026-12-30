@@ -66,11 +66,12 @@ in
           "custom/nixos"
           "hyprland/workspaces"
           "network"
-          "custom/focus"
-          "hyprland/submap"
           "custom/eac"
+          "custom/split-vpn"
+          "custom/focus"
           "custom/gamemode"
           "custom/autoclicker"
+          "hyprland/submap"
         ];
         modules-center = [
           "hyprland/window"
@@ -117,6 +118,44 @@ in
             fi
           '';
           on-click = "autoclicker";
+        };
+
+        "custom/split-vpn" = {
+          return-type = "json";
+          signal = 17;
+          interval = 5;
+          exec = pkgs.writeShellScript "waybar-split-vpn" ''
+            state="/run/split-vpn/cgroups.json"
+            [ -s "$state" ] || exit 0
+
+            live=$(${pkgs.jq}/bin/jq -r '.[].cgroup' "$state" 2>/dev/null | while IFS= read -r cg; do
+              [ -d "/sys/fs/cgroup/$cg" ] && printf '%s\n' "$cg"
+            done)
+
+            if [ -z "$live" ]; then
+              split-vpn prune >/dev/null 2>&1 &
+              exit 0
+            fi
+
+            labels=$(${pkgs.jq}/bin/jq -r --arg live "$live" '
+              ($live | split("\n") | map(select(. != ""))) as $ok |
+              [ .[] | select(.cgroup as $c | $ok | index($c)) | .label ] |
+              join(", ")
+            ' "$state" 2>/dev/null)
+            count=$(printf '%s\n' "$live" | ${pkgs.coreutils}/bin/wc -l)
+
+            if [ "$count" -gt 1 ]; then
+              text="VPN ($count)"
+            else
+              text="VPN"
+            fi
+
+            ${pkgs.jq}/bin/jq -cn \
+              --arg text "$text" \
+              --arg tooltip "Split VPN: $labels"$'\n'"Click to disconnect all (CTRL+ALT+SHIFT+V)" \
+              '{ text: $text, tooltip: $tooltip }'
+          '';
+          on-click = "split-vpn clear";
         };
 
         "custom/gamemode" = {
@@ -656,11 +695,18 @@ in
           border-color: ${c.fg};
       }
 
-      #custom-eac,
-      #submap {
+      #custom-eac {
           background-color: ${c.bg};
           color: ${c.accent};
           border: 1px solid ${c.accent};
+          padding: 2px 10px;
+          margin-right: 6px;
+      }
+
+      #submap {
+          background-color: ${c.bg};
+          color: ${c.orange};
+          border: 1px solid ${c.orange};
           padding: 2px 10px;
           margin-right: 6px;
       }
@@ -683,6 +729,19 @@ in
 
       #custom-autoclicker:hover {
           background-color: ${c.yellow};
+          color: ${c.bg};
+      }
+
+      #custom-split-vpn {
+          background-color: ${c.bg};
+          color: ${c.accent};
+          border: 1px solid ${c.accent};
+          padding: 2px 10px;
+          margin-right: 6px;
+      }
+
+      #custom-split-vpn:hover {
+          background-color: ${c.accent};
           color: ${c.bg};
       }
 

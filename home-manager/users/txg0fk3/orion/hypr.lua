@@ -104,4 +104,6 @@ hl.bind("SUPER + F7",         hl.dsp.exec_cmd("kitty wifitui", { float = true, s
 hl.bind("SUPER + F8",         hl.dsp.exec_cmd(
     "sh -c 'if hyprctl monitors | grep -q \"^Monitor " .. secondary.output .. " \"; then hyprctl eval \"" .. secondaryOff .. "\"; else hyprctl reload && zen-mode reapply; fi'"
 ))
+hl.bind("CONTROL + ALT + V",         hl.dsp.exec_cmd("split-vpn"))
+hl.bind("CONTROL + ALT + SHIFT + V", hl.dsp.exec_cmd("split-vpn clear"))
 hl.bind("SUPER + F9",         hl.dsp.exec_cmd("sh -c 'if systemctl --user is-active --quiet syncthing.service; then systemctl --user stop syncthing.service; else systemctl --user start syncthing.service; fi && pkill -RTMIN+11 waybar'"))
