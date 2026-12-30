@@ -77,7 +77,6 @@ in
       fluxer-bin
       zapfastWrapped
       localsend
-      proton-vpn
       cloudflared
 
       # Productivity / Knowledge
