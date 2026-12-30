@@ -122,6 +122,7 @@
         # Orion
         Orion = mkHost {
           host = ./system/hosts/orion;
+          modules = [ sops-nix.nixosModules.sops ];
           homeUser = ./home-manager/users/txg0fk3/orion;
         };
 

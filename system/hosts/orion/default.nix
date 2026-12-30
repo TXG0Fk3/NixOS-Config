@@ -12,6 +12,8 @@
     ./hardware.nix
     ./mounts.nix
     ./overlays.nix
+    ./sops.nix
+    ./split-vpn.nix
     ./systemd.nix
     ./eac
     system-modules
