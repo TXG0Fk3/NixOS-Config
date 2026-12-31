@@ -118,6 +118,9 @@ hl.config({
 
         follow_mouse = 1,
 
+        repeat_delay = 350,
+        repeat_rate = 35,
+
         accel_profile = "flat",
         sensitivity = 0,
     },
