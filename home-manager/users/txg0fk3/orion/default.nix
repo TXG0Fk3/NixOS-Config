@@ -141,6 +141,15 @@ in
     };
   };
 
+  # Tinydroid (Android 11 compatibility layer)
+  programs.tinydroid = {
+    enable = true;
+    shareDir = "${config.home.homeDirectory}/Downloads";
+    gl = "gpu";
+    fps = 120;
+    browser = "${pkgs.ungoogled-chromium}/bin/chromium";
+  };
+
   # UI
   hypr = {
     primaryMonitor = "DP-1";
